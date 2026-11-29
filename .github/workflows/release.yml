@@ -272,7 +272,7 @@ jobs:
 
       - name: ✍️ Install cosign
         # pinned from sigstore/cosign-installer@v4.1.2
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
 
       - name: 🔏 Sign image (keyless)
         # The repository name may contain uppercase characters (e.g.
