@@ -89,7 +89,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Setup Node
         # pinned from actions/setup-node@v7.1.0
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
       - name: Setup pnpm
@@ -99,7 +99,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Setup uv
         # pinned from astral-sh/setup-uv@v10.3.2
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           python-version: "3.13"
           enable-cache: true
@@ -162,7 +162,7 @@ jobs:
 
       - name: Setup uv
         # pinned from astral-sh/setup-uv@v10.3.2
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           python-version: "3.13"
           enable-cache: true
@@ -261,7 +261,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Setup Node
         # pinned from actions/setup-node@v7.1.0
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
       - name: Setup pnpm
@@ -271,7 +271,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Setup uv
         # pinned from astral-sh/setup-uv@v10.3.2
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           python-version: "3.13"
           cache-dependency-glob: uv.lock

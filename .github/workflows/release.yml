@@ -158,7 +158,7 @@ jobs:
 
       - name: ⚡ Setup uv
         # pinned from astral-sh/setup-uv@v10.3.2
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           python-version: "3.13"
           enable-cache: true
@@ -272,7 +272,7 @@ jobs:
 
       - name: ✍️ Install cosign
         # pinned from sigstore/cosign-installer@v4.1.2
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
 
       - name: 🔏 Sign image (keyless)
         # The repository name may contain uppercase characters (e.g.
