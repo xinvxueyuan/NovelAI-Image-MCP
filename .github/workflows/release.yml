@@ -221,22 +221,28 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: 🏷️ Resolve image aliases
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "VERSION_MAJOR_MINOR=${VERSION%.*}" >> "$GITHUB_ENV"
+          echo "VERSION_MAJOR=${VERSION%%.*}" >> "$GITHUB_ENV"
+
       - name: 📝 Extract metadata
         id: meta
         # pinned from docker/metadata-action@v6.2.0
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          # ``type=semver`` needs ``github.ref`` to look like ``refs/tags/...``,
-          # which tag pushes provide but ``workflow_dispatch`` does not (its ref
-          # is the branch). ``type=raw`` therefore injects the version the
-          # validate job resolved, so ``0.5.2`` / ``0.5`` / ``0`` are always
-          # published regardless of how the run started.
+          # Derive every tag from the validated VERSION instead of
+          # ``type=semver``: ``workflow_dispatch`` runs from a branch, so
+          # semver patterns would only publish the raw version and leave the
+          # major/minor aliases stale. The raw tags below cover tag pushes and
+          # manual re-runs identically.
           tags: |
             type=raw,value=${{ env.VERSION }},priority=950,enable=${{ env.VERSION != '' }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
+            type=raw,value=${{ env.VERSION_MAJOR_MINOR }},priority=940,enable=${{ env.VERSION_MAJOR_MINOR != '' }}
+            type=raw,value=${{ env.VERSION_MAJOR }},priority=930,enable=${{ env.VERSION_MAJOR != '' }}
             type=sha,prefix=sha-,format=short
           labels: |
             org.opencontainers.image.title=NovelAI Image MCP
@@ -252,7 +258,7 @@ jobs:
         # the Dockerfile lives at apps/server/Dockerfile. The step id is reused
         # by the cosign signing step below to obtain the manifest digest —
         # ``steps.meta.outputs.digest`` is empty when multiple tags are pushed
-        # (semver + sha), so the build-push-action output is the reliable
+        # (version aliases + sha), so the build-push-action output is the reliable
         # source of the single manifest digest that all tags resolve to.
         # pinned from docker/build-push-action@v7.4.0
         id: build
