@@ -1,28 +1,95 @@
 # stdio トランスポート
 
-デフォルトで最も一般的なトランスポートです。サーバーは stdin から JSON-RPC メッセージを
-読み取り、stdout にレスポンスを書き込みます。ローカルの MCP ホスト (Claude Desktop、
-Cline、自作エージェント) との密接な統合のために設計されています。
+既定かつ最も一般的なトランスポートです。サーバーは stdin から JSON-RPC
+メッセージを読み、stdout に応答を書き込みます。ローカルの MCP host
+（Claude Desktop、Cline、カスタムエージェント）との密結合に向いています。
+
+stdio にソースチェックアウトは**不要**です。`uvx` が公開パッケージを直接
+実行します。
 
 ## 実行
 
 ```bash
-uv run python -m novelai_image_mcp serve
-# or explicitly:
-MCP_TRANSPORT=stdio uv run python -m novelai_image_mcp serve
+uvx -p 3.14 novelai-image-mcp@latest serve
+# 明示する場合：
+MCP_TRANSPORT=stdio uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
-サーバーはフォアグラウンドで動作します。終了するには `Ctrl+C` を押します。
+サーバーはフォアグラウンドで動作します。`Ctrl+C` で終了します。
 
-## エージェントの設定
+## エージェント設定
 
 ### Claude Desktop
 
-`claude_desktop_config.json` を編集します:
+`claude_desktop_config.json` を編集します：
 
 - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 - **Linux**: `~/.config/Claude/claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": { "NOVELAI_TOKEN": "${input:novelai_token}" }
+    }
+  }
+}
+```
+
+`${input:novelai_token}` は host が管理するシークレットに解決されます。
+一時的なテストでは、リテラルの token（`"pst-..."`）を直接書いても構いません。
+
+Claude Desktop を再起動すると、11 個のツールを持つ `novelai-image` MCP
+サーバーが登録されます。
+
+### Cline（VS Code）
+
+`cline_mcp_settings.json` に追加します：
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+### カスタム Python エージェント
+
+```python
+import asyncio
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+async def main():
+    params = StdioServerParameters(
+        command="uvx",
+        args=["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+        env={"NOVELAI_TOKEN": "pst-..."},
+    )
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            tools = await session.list_tools()
+            print([t.name for t in tools])
+
+asyncio.run(main())
+```
+
+### ソースチェックアウト（開発）
+
+サーバーを編集する場合だけ使います。host を `uvx` ではなくチェックアウトに
+向けます：
 
 ```json
 {
@@ -39,109 +106,41 @@ MCP_TRANSPORT=stdio uv run python -m novelai_image_mcp serve
         "novelai_image_mcp",
         "serve"
       ],
-      "env": {
-        "NOVELAI_TOKEN": "${input:novelai_token}"
-      }
-    }
-  }
-}
-```
-
-`${input:novelai_token}` はホストが管理するシークレットに解決されます。単発のテストでは、
-代わりにリテラルのトークン (`"pst-..."`) を直接書いてください。
-
-#### 省略形: uvx (インストール済みパッケージ)
-
-```json
-{
-  "mcpServers": {
-    "novelai-image": {
-      "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }
 }
 ```
 
-ホストのシェルで `NOVELAI_TOKEN` を設定してください — `uvx` は親の環境を継承します。
+## なぜ stdio か
 
-Claude Desktop を再起動します。11 個のツールを持つ `novelai-image` MCP サーバーが
-登録されているはずです。
-
-### Cline (VS Code)
-
-`cline_mcp_settings.json` に追加します:
-
-```json
-{
-  "mcpServers": {
-    "novelai-image": {
-      "type": "stdio",
-      "command": "uv",
-      "args": [
-        "run", "--directory", "/path/to/NovelAI-Image-MCP",
-        "python", "-m", "novelai_image_mcp", "serve"
-      ],
-      "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
-      "disabled": false,
-      "autoApprove": []
-    }
-  }
-}
-```
-
-### 自作の Python エージェント
-
-```python
-import asyncio
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
-
-async def main():
-    params = StdioServerParameters(
-        command="uv",
-        args=["run", "--directory", "/path/to/NovelAI-Image-MCP",
-              "python", "-m", "novelai_image_mcp", "serve"],
-        env={"NOVELAI_TOKEN": "pst-..."},
-    )
-    async with stdio_client(params) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            tools = await session.list_tools()
-            print([t.name for t in tools])
-
-asyncio.run(main())
-```
-
-## なぜ stdio なのか
-
-- **ネットワークのオーバーヘッドなし** — TCP ハンドシェイクも HTTP フレーミングもありません。
+- **ネットワークオーバーヘッドなし** — TCP ハンドシェイクも HTTP フレーミングも
+  ありません。
 - **ポート競合なし** — サーバーは何もバインドしません。
-- **プロセスのライフサイクルが自動** — プロセスはエージェントが所有し、エージェントが
-  終了するとサーバーも終了します。
-- **Stdin/stdout** は MCP SDK 全体で広くサポートされています。
+- **プロセスライフサイクルが自動** — エージェントがプロセスを所有し、
+  エージェントが終了するとサーバーも終了します。
+- **stdin/stdout** はすべての MCP SDK でサポートされています。
 
 ## 制限
 
-- **単一クライアントのみ。** 2 つのエージェントが 1 つの stdio サーバーを共有することは
-  できません。
-- **サーバーの stderr は** エージェントによってログとして取り込まれます。診断には
-  `logging` (stderr 向けに設定) を使ってください。stdout に出力してはいけません
-  (JSON-RPC ストリームが壊れます)。
+- **単一クライアントのみ。** 2 つのエージェントが 1 つの stdio サーバーを
+  共有することはできません。
+- **サーバーの stderr はエージェントにログとして捕捉されます。** 診断には
+  `logging`（stderr 向け）を使い、stdout には絶対に出力しないでください
+  （JSON-RPC ストリームが壊れます）。
 
 ## ログ
 
-MCP ランタイムはすべてのログを **stderr** に書き込みます。別のターミナルで確認するには:
+MCP ランタイムはすべてのログを **stderr** に書きます。別のターミナルで見るには：
 
 ```bash
-uv run python -m novelai_image_mcp serve 2>server.log
+uvx -p 3.14 novelai-image-mcp@latest serve 2>server.log
 ```
 
-ログをエージェント側に転送する場合 (例: Claude Desktop の「MCP logs」パネル) は、
-MCP SDK のドキュメントに従ってランタイムのログハンドラーを設定してください。
+ログをエージェント（Claude Desktop の "MCP logs" パネルなど）に転送するには、
+MCP SDK のドキュメントに従ってランタイムの logging handler を設定してください。
 
-## 関連項目
+## 関連
 
 - [streamable-http トランスポート](http.md)
 - [設定](../configuration.md)

@@ -6,81 +6,81 @@
 :align: center
 ```
 
-An [MCP (Model Context Protocol)][mcp] server that exposes
-**NovelAI image generation** as tools for AI agents — Claude Desktop, Cline,
-custom agents, and remote clients.
+**Give your AI agent NovelAI image generation — without cloning a repository.**
 
-Built on FastMCP 4 (the fastmcp framework over the MCP SDK v2 `mcp>=2.3.0`), it lets an agent
-generate images (txt2img / img2img / inpaint), upscale, run Director tools
-(line art, emotion, background removal, …), annotate with ControlNet,
-suggest tags, encode vibes, and query account subscription — all through the
-standard MCP tool interface.
+NovelAI Image MCP exposes txt2img, img2img, inpaint, upscale, Director tools,
+ControlNet annotation, tag suggestions, vibe transfer, and account queries as
+standard MCP tools. Run it locally over stdio or remotely over streamable HTTP.
 
-[mcp]: https://modelcontextprotocol.io/
+## Start with uvx
 
----
+```bash
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
 
-## Highlights
+No clone, no virtualenv, no build step. `uvx` downloads the published package,
+pins Python 3.14, and starts the stdio server. Set `NOVELAI_TOKEN`, add the
+command to your MCP host, and your agent can generate images.
 
-- **11 MCP tools** covering the full NovelAI image API surface.
-- **Two transports**: stdio (local agents) and streamable-http (remote / multi-client).
-- **Dual return shape**: base64 `Image` content blocks (the agent *sees* the image)
-  **and** PNG saved to disk (path returned as text).
-- **Async + sync**: async tool handlers + a `typer` CLI for direct invocation.
-- **Agent skills**: three [skills.sh](https://skills.sh) packages (`novelai-cli`,
-  `novelai-mcp-tools`, `novelai-workflows`) that teach AI agents how to drive
-  the CLI and MCP tools.
-- **uv-managed monorepo**, MIT-licensed, Docker-ready, GitHub Pages docs.
+- [**Quick start (2 minutes)**](quickstart.md) — uvx, token, host config, first image
+- [Agent host configs](transports/agent-hosts.md) — Claude Desktop, Cline, Cursor, Continue, Windsurf, Codex CLI
+- [CLI reference](tools/index.md) — run the same tools from a shell
 
----
+## Choose your path
 
-## Get started
+| I want to… | Start here | You'll need |
+|---|---|---|
+| Use it in 2 minutes | [Quick start](quickstart.md) | `uv` + a NovelAI token |
+| Install it permanently | [Installation options](installation.md) | `uv` or `pip` |
+| Connect my agent host | [Agent hosts](transports/agent-hosts.md) | `uvx` |
+| Deploy remotely or in Docker | [HTTP transport](transports/http.md) | Docker or a host |
+| Build or contribute | [Development](development/index.md) | Git + Python 3.13/3.14 |
+
+## What it does
+
+- **11 MCP tools** covering the NovelAI image API: generate, img2img, inpaint,
+  upscale, Director, annotate, tags, vibe, account.
+- **Two transports**: stdio for local agents and streamable HTTP for remote or
+  multi-client deployments.
+- **Images the agent can see**: base64 `Image` content blocks plus PNG files on
+  disk.
+- **Async tools + sync CLI**: use it from an MCP host or a shell script.
+- **Agent skills**: optional skills.sh packages that teach coding agents the CLI
+  and tool parameters.
+
+## Documentation
 
 ```{toctree}
 :maxdepth: 2
-:caption: Getting started
+:caption: Start here
+:hidden:
+
+quickstart
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Install & configure
 :hidden:
 
 installation
-quickstart
 configuration
 ```
 
 ```{toctree}
 :maxdepth: 2
-:caption: Tools reference
+:caption: Use it
 :hidden:
 
 tools/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Tutorials
-:hidden:
-
 tutorials/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Transports
-:hidden:
-
 transports/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Skills
-:hidden:
-
 skills
 ```
 
 ```{toctree}
 :maxdepth: 1
-:caption: Development
+:caption: Develop
 :hidden:
 
 development/index
@@ -103,20 +103,6 @@ about/license
 about/changelog
 about/tool-validation
 ```
-
----
-
-## Quick links
-
-- [Quick start](quickstart.md) — install, configure, and generate your first image
-- [Tools reference](tools/index.md) — every MCP tool, parameter, and example
-- [Transports](transports/index.md) — stdio vs streamable-http
-- [Agent skills](skills.md) — skills.sh packages that teach AI agents the CLI + MCP tools
-- [Agent host setup](transports/agent-hosts.md) — Claude Desktop, Cline, Cursor, Continue, Windsurf, Codex CLI
-- [API reference](api/index.md) — autodoc-generated Python API
-- [Contributing](development/contributing.md) — how to hack on the server
-
----
 
 ## Project links
 

@@ -37,7 +37,7 @@ into a portable format your AI agent can read at runtime. Install it with
 ## Prerequisites
 
 - A configured NovelAI account (see [Installation](../installation.md))
-- A working `uv sync` from the repo root
+- `uvx` available (install uv) and `NOVELAI_TOKEN` set
 - ~50 Anlas for the full set (a single Opus-tier free-sample batch may cover it)
 
 ## Conventions

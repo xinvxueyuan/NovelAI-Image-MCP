@@ -50,7 +50,7 @@ print(sub["tier"], sub["trainingStepsLeft"]["fixedTrainingStepsLeft"])
 ### CLI
 
 ```bash
-uv run python -m novelai_image_mcp info
+uvx -p 3.14 novelai-image-mcp@latest info
 ```
 
 ---

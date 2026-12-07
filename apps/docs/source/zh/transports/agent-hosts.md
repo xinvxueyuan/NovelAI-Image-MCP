@@ -5,6 +5,9 @@ stdio 形态 —— `command` + `args` + `env` —— 因为 `uvx` 是一个*命
 `uv` 包运行器），而不是传输方式。MCP 规范只定义两种传输方式，`stdio` 与
 `Streamable HTTP`；当 `command` 存在时，宿主会隐式选择 stdio。
 
+所有片段都运行 `uvx -p 3.14 novelai-image-mcp@latest serve`：`-p` 固定受支持的
+Python，`@latest` 选择最新发布版本。
+
 ## 概览
 
 | 宿主 | 配置文件 | 格式 | 密钥注入 |
@@ -37,7 +40,7 @@ macOS 路径也可以通过 Settings → Developer → **Edit Config** 到达，
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "${input:novelai_token}" }
     }
   }
@@ -86,7 +89,7 @@ Claude Desktop 使用最朴素的 MCP 规范 stdio 形态 —— 没有 `type`�
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
       "disabled": false,
       "autoApprove": []
@@ -131,7 +134,7 @@ Cline 把密钥当作 `env` 对象中的字面字符串读取（远程服务器�
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }
@@ -175,7 +178,9 @@ mcpServers:
   - name: novelai-image
     command: uvx
     args:
-      - "novelai-image-mcp"
+      - "-p"
+      - "3.14"
+      - "novelai-image-mcp@latest"
       - "serve"
     env:
       NOVELAI_TOKEN: "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
@@ -233,7 +238,7 @@ MCP 只在 Continue 的 **agent 模式**下可用 —— 聊天或自动补全�
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "${env:NOVELAI_TOKEN}" }
     }
   }
@@ -280,7 +285,7 @@ Windsurf 只在启动时读取 `mcp_config.json`。编辑了文件却不重启 C
 ```toml
 [mcp_servers.novelai-image]
 command = "uvx"
-args = ["novelai-image-mcp", "serve"]
+args = ["-p", "3.14", "novelai-image-mcp@latest", "serve"]
 env_vars = ["NOVELAI_TOKEN"]
 startup_timeout_sec = 10.0
 
@@ -344,7 +349,7 @@ MCP 规范只定义线协议与两种传输方式 —— 它并不标准化客�
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }

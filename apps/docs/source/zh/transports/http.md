@@ -6,9 +6,9 @@
 ## 运行
 
 ```bash
-MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=http uvx -p 3.14 novelai-image-mcp@latest serve
 # or via the CLI flag:
-uv run python -m novelai_image_mcp serve --transport http
+uvx -p 3.14 novelai-image-mcp@latest serve --transport http
 ```
 
 服务器默认绑定到 `127.0.0.1:8000/mcp`。可用 `MCP_HOST` / `MCP_PORT` /
@@ -19,7 +19,7 @@ MCP_TRANSPORT=http \
 MCP_HOST=0.0.0.0 \
 MCP_PORT=9000 \
 MCP_PATH=/mcp \
-uv run python -m novelai_image_mcp serve
+uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
 ## URL
@@ -207,5 +207,5 @@ healthcheck 每 30 秒探测一次绑定端口（默认 `8000`）。
 
 - [stdio 传输方式](stdio.md)
 - [Insiders 头、路由与审计](../development/insiders-and-routing.md)
-- [配置](../configuration.md#mcp-传输方式)
+- [配置](../configuration.md)
 - [Docker Compose 文件](https://github.com/xinvxueyuan/NovelAI-Image-MCP/blob/main/docker-compose.yml)

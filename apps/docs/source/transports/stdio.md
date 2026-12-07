@@ -4,12 +4,15 @@ The default and most common transport. The server reads JSON-RPC messages
 from stdin and writes responses to stdout. Designed for tight integration
 with a local MCP host (Claude Desktop, Cline, custom agents).
 
+You do **not** need a source checkout for stdio. `uvx` runs the published
+package directly.
+
 ## Run
 
 ```bash
-uv run python -m novelai_image_mcp serve
+uvx -p 3.14 novelai-image-mcp@latest serve
 # or explicitly:
-MCP_TRANSPORT=stdio uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=stdio uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
 The server runs in the foreground. Press `Ctrl+C` to exit.
@@ -28,20 +31,9 @@ Edit `claude_desktop_config.json`:
 {
   "mcpServers": {
     "novelai-image": {
-      "type": "stdio",
-      "command": "uv",
-      "args": [
-        "run",
-        "--directory",
-        "/path/to/NovelAI-Image-MCP",
-        "python",
-        "-m",
-        "novelai_image_mcp",
-        "serve"
-      ],
-      "env": {
-        "NOVELAI_TOKEN": "${input:novelai_token}"
-      }
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": { "NOVELAI_TOKEN": "${input:novelai_token}" }
     }
   }
 }
@@ -49,22 +41,6 @@ Edit `claude_desktop_config.json`:
 
 `${input:novelai_token}` resolves to a host-managed secret. For a one-off
 test, inline a literal token (`"pst-..."`) instead.
-
-#### Shorthand: uvx (installed package)
-
-```json
-{
-  "mcpServers": {
-    "novelai-image": {
-      "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
-      "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
-    }
-  }
-}
-```
-
-Set `NOVELAI_TOKEN` in the host shell — `uvx` inherits the parent env.
 
 Restart Claude Desktop. You'll see a `novelai-image` MCP server registered
 with 11 tools.
@@ -78,11 +54,8 @@ Add to `cline_mcp_settings.json`:
   "mcpServers": {
     "novelai-image": {
       "type": "stdio",
-      "command": "uv",
-      "args": [
-        "run", "--directory", "/path/to/NovelAI-Image-MCP",
-        "python", "-m", "novelai_image_mcp", "serve"
-      ],
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
       "disabled": false,
       "autoApprove": []
@@ -100,9 +73,8 @@ from mcp.client.stdio import stdio_client
 
 async def main():
     params = StdioServerParameters(
-        command="uv",
-        args=["run", "--directory", "/path/to/NovelAI-Image-MCP",
-              "python", "-m", "novelai_image_mcp", "serve"],
+        command="uvx",
+        args=["-p", "3.14", "novelai-image-mcp@latest", "serve"],
         env={"NOVELAI_TOKEN": "pst-..."},
     )
     async with stdio_client(params) as (read, write):
@@ -112,6 +84,32 @@ async def main():
             print([t.name for t in tools])
 
 asyncio.run(main())
+```
+
+### Source checkout (development)
+
+Only use this if you are editing the server. Point the host at the checkout
+instead of `uvx`:
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/path/to/NovelAI-Image-MCP",
+        "python",
+        "-m",
+        "novelai_image_mcp",
+        "serve"
+      ],
+      "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    }
+  }
+}
 ```
 
 ## Why stdio?
@@ -135,7 +133,7 @@ The MCP runtime writes all logs to **stderr**. To see them in a separate
 terminal:
 
 ```bash
-uv run python -m novelai_image_mcp serve 2>server.log
+uvx -p 3.14 novelai-image-mcp@latest serve 2>server.log
 ```
 
 To forward logs to the agent (e.g. for Claude Desktop's "MCP logs" panel),
@@ -144,5 +142,5 @@ configure the runtime's logging handler per the MCP SDK docs.
 ## See also
 
 - [streamable-http transport](http.md)
-- [Configuration](../configuration.md#mcp-transport)
+- [Configuration](../configuration.md)
 - [Quick start](../quickstart.md)

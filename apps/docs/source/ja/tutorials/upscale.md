@@ -32,7 +32,7 @@ Anlas コストは元の解像度に比例します。バッチでアップス�
 ## 3. CLI での同等の実行
 
 ```bash
-uv run python -m novelai_image_mcp upscale ./portrait.png --factor 4
+uvx -p 3.14 novelai-image-mcp@latest upscale ./portrait.png --factor 4
 ```
 
 ## 4. ワークフロー: 生成 → アップスケール

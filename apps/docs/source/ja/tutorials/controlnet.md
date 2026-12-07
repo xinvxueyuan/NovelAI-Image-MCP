@@ -53,7 +53,7 @@ for model in ("midas", "hed", "fake_scribble"):
 
 ```bash
 # Extract a depth map
-uv run python -m novelai_image_mcp annotate ./photo.png --model midas
+uvx -p 3.14 novelai-image-mcp@latest annotate ./photo.png --model midas
 ```
 
 ## 4. 現時点の制限

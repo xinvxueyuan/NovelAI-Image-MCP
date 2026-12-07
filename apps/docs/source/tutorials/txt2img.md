@@ -84,7 +84,7 @@ changed).
 ## 5. CLI equivalent
 
 ```bash
-uv run python -m novelai_image_mcp generate \
+uvx -p 3.14 novelai-image-mcp@latest generate \
   --prompt "1girl, fox ears, autumn leaves, masterpiece, best quality" \
   --negative "lowres, bad anatomy, watermark" \
   --width 832 --height 1216 --steps 28 --scale 5.0 \

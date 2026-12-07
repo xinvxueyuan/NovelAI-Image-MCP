@@ -104,13 +104,13 @@ await ctx.session.call_tool("director_tool", {
 
 ```bash
 # Line art extraction
-uv run python -m novelai_image_mcp director lineart ./portrait.png --defry 5
+uvx -p 3.14 novelai-image-mcp@latest director lineart ./portrait.png --defry 5
 
 # Colorize a sketch
-uv run python -m novelai_image_mcp director colorize ./sketch.png --prompt "1girl, red hair"
+uvx -p 3.14 novelai-image-mcp@latest director colorize ./sketch.png --prompt "1girl, red hair"
 
 # Emotion transfer
-uv run python -m novelai_image_mcp director emotion ./portrait.png --emotion happy --emotion-level 2
+uvx -p 3.14 novelai-image-mcp@latest director emotion ./portrait.png --emotion happy --emotion-level 2
 ```
 
 ## Tips

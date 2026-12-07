@@ -6,6 +6,9 @@
 ないからです。MCP 仕様が定義するトランスポートは `stdio` と `Streamable HTTP` の
 2 つだけで、`command` がある場合、ホストは暗黙に stdio を選びます。
 
+すべてのスニペットは `uvx -p 3.14 novelai-image-mcp@latest serve` を実行します。
+`-p` は対応 Python を固定し、`@latest` は最新の公開リリースを選びます。
+
 ## 概要
 
 | ホスト | 設定ファイル | 形式 | シークレットの注入 |
@@ -38,7 +41,7 @@ macOS のパスは Settings → Developer → **Edit Config** からも到達で
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "${input:novelai_token}" }
     }
   }
@@ -87,7 +90,7 @@ Claude Desktop は MCP 仕様そのままの stdio 形式を使います — `ty
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
       "disabled": false,
       "autoApprove": []
@@ -134,7 +137,7 @@ Cline はシークレットを `env` オブジェクト内のリテラル文字�
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }
@@ -178,7 +181,9 @@ mcpServers:
   - name: novelai-image
     command: uvx
     args:
-      - "novelai-image-mcp"
+      - "-p"
+      - "3.14"
+      - "novelai-image-mcp@latest"
       - "serve"
     env:
       NOVELAI_TOKEN: "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
@@ -238,7 +243,7 @@ GitHub MCP Server のインストールガイド、mcp.directory の Windsurf �
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "${env:NOVELAI_TOKEN}" }
     }
   }
@@ -286,7 +291,7 @@ Windsurf は起動時にのみ `mcp_config.json` を読み取ります。Cascade
 ```toml
 [mcp_servers.novelai-image]
 command = "uvx"
-args = ["novelai-image-mcp", "serve"]
+args = ["-p", "3.14", "novelai-image-mcp@latest", "serve"]
 env_vars = ["NOVELAI_TOKEN"]
 startup_timeout_sec = 10.0
 
@@ -352,7 +357,7 @@ Claude Desktop、Cursor、Windsurf がそのまま受け付けるものです (C
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }

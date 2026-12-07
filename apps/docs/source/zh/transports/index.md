@@ -14,7 +14,7 @@ graph TD
     Q{How will you use the server?}
     Q -->|Local agent on the same machine| A[stdio]
     Q -->|Remote / multi-client / production| B[streamable-http]
-    Q -->|Scripting — direct CLI use| C[CLI: novelai-image-mcp generate<br/>uv run python -m ...]
+    Q -->|Scripting — direct CLI use| C[CLI: uvx -p 3.14 novelai-image-mcp@latest generate]
     Q -->|Portable agent instructions| D[Agent skills<br/>npx skills add …]
 ```
 
@@ -34,13 +34,13 @@ Copilot……）无需人工提示就了解本项目的命令与参数时，就�
 
 ```bash
 # stdio (default)
-MCP_TRANSPORT=stdio uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=stdio uvx -p 3.14 novelai-image-mcp@latest serve
 
 # streamable-http
-MCP_TRANSPORT=streamable-http uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=streamable-http uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
-`MCP_*` 变量的完整清单见 [配置](../configuration.md#mcp-传输方式)。
+`MCP_*` 变量的完整清单见 [配置](../configuration.md)。
 
 ```{toctree}
 :maxdepth: 1

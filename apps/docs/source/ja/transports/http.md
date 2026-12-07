@@ -6,9 +6,9 @@ MCP サーバーを HTTP 経由で公開します。リモートデプロイ、�
 ## 実行
 
 ```bash
-MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=http uvx -p 3.14 novelai-image-mcp@latest serve
 # or via the CLI flag:
-uv run python -m novelai_image_mcp serve --transport http
+uvx -p 3.14 novelai-image-mcp@latest serve --transport http
 ```
 
 サーバーはデフォルトで `127.0.0.1:8000/mcp` にバインドします。`MCP_HOST` /
@@ -19,7 +19,7 @@ MCP_TRANSPORT=http \
 MCP_HOST=0.0.0.0 \
 MCP_PORT=9000 \
 MCP_PATH=/mcp \
-uv run python -m novelai_image_mcp serve
+uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
 ## URL

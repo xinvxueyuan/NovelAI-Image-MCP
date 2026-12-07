@@ -6,72 +6,76 @@
 :align: center
 ```
 
-[MCP (Model Context Protocol)][mcp] サーバーであり、**NovelAI 画像生成**を
-AI エージェント向けツールとして公開するものです — Claude Desktop、Cline、
-自作エージェント、リモートクライアントなどで利用できます。
+**AI エージェントに NovelAI 画像生成を — リポジトリを clone せずに。**
 
-FastMCP 4（MCP SDK v2 `mcp>=2.3.0` 上の fastmcp フレームワーク）上に構築され、
-エージェントは標準の MCP ツールインターフェースを通じて、画像生成（txt2img / img2img /
-inpaint）、アップスケール、Director ツールの実行（ラインアート、エモーション、
-背景除去など）、ControlNet によるアノテーション、タグ補完、vibe のエンコード、
-アカウントサブスクリプションの照会を行えます。
+NovelAI Image MCP は、txt2img、img2img、インペイント、アップスケール、
+Director ツール、ControlNet アノテーション、タグ提案、Vibe エンコード、
+アカウント照会を標準 MCP ツールとして公開します。ローカルでは stdio、
+リモートでは streamable HTTP で実行できます。
 
-[mcp]: https://modelcontextprotocol.io/
+## uvx で始める
 
----
+```bash
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
 
-## 主な特徴
+clone も仮想環境もビルドも不要です。`uvx` が公開パッケージをダウンロードし、
+Python 3.14 を固定して stdio サーバーを起動します。`NOVELAI_TOKEN` を設定し、
+コマンドを MCP host に追加すれば、エージェントが画像を生成できます。
 
-- **11 個の MCP ツール** — NovelAI 画像 API の全機能を網羅。
-- **2 種類のトランスポート** — stdio（ローカルエージェント向け）と streamable-http（リモート / マルチクライアント向け）。
-- **デュアルな戻り値** — base64 の `Image` コンテンツブロック（エージェントが画像を *認識* できる）**と** ディスクに保存された PNG（パスはテキストで返却）。
-- **非同期 + 同期** — 非同期ツールハンドラーと、直接呼び出し向けの `typer` CLI。
-- **エージェントスキル** — AI エージェントに CLI と MCP ツールの使い方を教える 3 つの [skills.sh](https://skills.sh) パッケージ（`novelai-cli`、`novelai-mcp-tools`、`novelai-workflows`）。
-- **uv 管理のモノレポ** — MIT ライセンス、Docker 対応、GitHub Pages でドキュメントを提供。
+- [**クイックスタート（2 分）**](quickstart.md) — uvx、token、host 設定、最初の画像
+- [Agent host 設定](transports/agent-hosts.md) — Claude Desktop、Cline、Cursor、Continue、Windsurf、Codex CLI
+- [CLI リファレンス](tools/index.md) — 同じツールをシェルから実行
 
----
+## 目的別の入口
 
-## はじめに
+| やりたいこと | ここから | 必要なもの |
+|---|---|---|
+| 2 分で使い始める | [クイックスタート](quickstart.md) | `uv` + NovelAI token |
+| 常設インストール | [インストールオプション](installation.md) | `uv` または `pip` |
+| agent host に接続 | [Agent hosts](transports/agent-hosts.md) | `uvx` |
+| リモート / Docker で運用 | [HTTP トランスポート](transports/http.md) | Docker またはホスト |
+| 開発・コントリビュート | [開発](development/index.md) | Git + Python 3.13/3.14 |
+
+## できること
+
+- **11 個の MCP ツール** — NovelAI 画像 API の生成、img2img、インペイント、
+  アップスケール、Director、アノテーション、タグ、Vibe、アカウント。
+- **2 種類のトランスポート** — ローカルエージェント向け stdio と、
+  リモート / マルチクライアント向け streamable HTTP。
+- **エージェントが画像を認識** — base64 `Image` コンテンツブロックと、
+  ディスクに保存された PNG の両方を返します。
+- **非同期ツール + 同期 CLI** — MCP host からもシェルスクリプトからも利用可能。
+- **エージェントスキル** — コーディングエージェントに CLI とツールパラメータを
+  教える任意の skills.sh パッケージ。
+
+## ドキュメント
 
 ```{toctree}
 :maxdepth: 2
 :caption: はじめに
 :hidden:
 
-installation
 quickstart
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: インストールと設定
+:hidden:
+
+installation
 configuration
 ```
 
 ```{toctree}
 :maxdepth: 2
-:caption: ツールリファレンス
+:caption: 使う
 :hidden:
 
 tools/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: チュートリアル
-:hidden:
-
 tutorials/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: トランスポート
-:hidden:
-
 transports/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: スキル
-:hidden:
-
 skills
 ```
 
@@ -101,24 +105,10 @@ about/changelog
 about/tool-validation
 ```
 
----
-
-## クイックリンク
-
-- [クイックスタート](quickstart.md) — インストール、設定、最初の 1 枚を生成するまで
-- [ツールリファレンス](tools/index.md) — すべての MCP ツール、パラメータ、例
-- [トランスポート](transports/index.md) — stdio と streamable-http
-- [エージェントスキル](skills.md) — AI エージェントに CLI と MCP ツールを教える skills.sh パッケージ
-- [エージェントホストの設定](transports/agent-hosts.md) — Claude Desktop、Cline、Cursor、Continue、Windsurf、Codex CLI
-- [API リファレンス](api/index.md) — autodoc 生成の Python API
-- [コントリビュート](development/contributing.md) — サーバーを改造するには
-
----
-
 ## プロジェクトリンク
 
-- **ソースコード**: <https://github.com/xinvxueyuan/NovelAI-Image-MCP>
-- **Issue**: <https://github.com/xinvxueyuan/NovelAI-Image-MCP/issues>
-- **ライセンス**: [MIT](about/license.md)
-- **変更履歴**: [Keep a Changelog](about/changelog.md)
+- **ソース**: <https://github.com/xinvxueyuan/NovelAI-Image-MCP>
+- **Issues**: <https://github.com/xinvxueyuan/NovelAI-Image-MCP/issues>
+- **License**: [MIT](about/license.md)
+- **Changelog**: [Keep a Changelog](about/changelog.md)
 - **NovelAI API ドキュメント**: <https://image.novelai.net/docs/index.html>

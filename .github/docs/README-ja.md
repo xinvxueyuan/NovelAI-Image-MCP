@@ -23,6 +23,17 @@ FastMCP 4（MCP SDK v2 `mcp>=2.3.0` 上の fastmcp フレームワーク）を�
 
 > 📖 **ドキュメント**：[xinvxueyuan.github.io/NovelAI-Image-MCP][docs]
 
+## すぐに実行する
+
+```bash
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
+
+clone も仮想環境もビルドも不要です。このコマンドを MCP host に追加し、
+`NOVELAI_TOKEN` を設定すれば、エージェントが画像を生成できます。詳細は
+[クイックスタート](#クイックスタート)または[2 分で試す][quickstart-docs]を
+参照してください。
+
 ## 3 つの利用方法
 
 いずれも同じ非同期 `NovelAIClient` を包んでおり、違いは呼び出し方だけです。
@@ -48,15 +59,46 @@ FastMCP 4（MCP SDK v2 `mcp>=2.3.0` 上の fastmcp フレームワーク）を�
 
 ## クイックスタート
 
-### 1. エージェントスキルをインストール
+何も clone する必要はありません。`uvx` が公開パッケージを実行し、対応 Python を
+固定します。
+
+### 1. uvx で実行
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
-`--yes` は対話的な選択をスキップし、`--global` は `~/.agents/skills/` に導入してマシン上の全プロジェクトで使えるようにします。`--global` を外すと現在のプロジェクトの `.agents/skills/` に入ります。各スキルの内容は[エージェントスキル](#エージェントスキル)を参照してください。
+clone も仮想環境もビルドも不要です。`uvx` がない場合は、先に
+[uv](https://docs.astral.sh/uv/) をインストールしてください。
 
-### 2. サーバーをインストール（ソースから、開発用）
+### 2. MCP host に追加
+
+Claude Desktop の `claude_desktop_config.json`（Cline、Cursor、Continue、
+Windsurf、Codex CLI のスニペットは[エージェントを接続する](#エージェントを接続する)にあります）：
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    }
+  }
+}
+```
+
+### 3. または常設インストール
+
+```bash
+pip install novelai-image-mcp
+export NOVELAI_TOKEN=pst-...
+novelai-image-mcp serve
+```
+
+### ソースからインストール（コントリビューター）
+
+コードの変更、テストの実行、ドキュメントのビルドにだけ必要です：
 
 ```bash
 # 1. Clone
@@ -80,13 +122,13 @@ MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
 #   → http://127.0.0.1:8000/mcp
 ```
 
-### 3. サーバーをインストール（PyPI、ランタイムのみ）
+### オプション：エージェントスキル
 
 ```bash
-pip install novelai-image-mcp
-export NOVELAI_TOKEN=pst-...
-novelai-image-mcp serve
+npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
 ```
+
+`--yes` は対話的な選択をスキップし、`--global` は `~/.agents/skills/` に導入してマシン上の全プロジェクトで使えるようにします。`--global` を外すと現在のプロジェクトの `.agents/skills/` に入ります。各スキルの内容は[エージェントスキル](#エージェントスキル)を参照してください。
 
 ### オプション：Node ツールチェーン（コントリビューター向け）
 
@@ -111,6 +153,27 @@ MCP サーバーは、`mcpServers` の下で設定する 2 種類のトランス
 {
   "mcpServers": {
     "novelai-image": {
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": {
+        "NOVELAI_TOKEN": "${input:novelai_token}"
+      }
+    }
+  }
+}
+```
+
+ホストの `env` ブロックで `NOVELAI_TOKEN`（または `NOVELAI_USERNAME` +
+`NOVELAI_PASSWORD`）を設定してください。`uvx` は `-p 3.14` で解釈器を固定します。
+
+#### 代替：ソースチェックアウト（開発）
+
+ローカルの作業コピー用だけです。ホストを `uvx` ではなくチェックアウトに向けます：
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
       "type": "stdio",
       "command": "uv",
       "args": [
@@ -122,29 +185,11 @@ MCP サーバーは、`mcpServers` の下で設定する 2 種類のトランス
         "novelai_image_mcp",
         "serve"
       ],
-      "env": {
-        "NOVELAI_TOKEN": "${input:novelai_token}"
-      }
-    }
-  }
-}
-```
-
-#### 代替：uvx（公開済みパッケージ）
-
-```json
-{
-  "mcpServers": {
-    "novelai-image": {
-      "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }
 }
 ```
-
-起動前にホスト環境で `NOVELAI_TOKEN`（または `NOVELAI_USERNAME` + `NOVELAI_PASSWORD`）を設定してください。`uvx` は親シェルの環境変数を継承します。
 
 ### http（リモート／Docker デプロイ）
 
@@ -204,7 +249,7 @@ novelai-image-mcp info
 novelai-image-mcp --help
 ```
 
-導入は `pip install novelai-image-mcp`、一時的な実行は `uvx novelai-image-mcp <command>`、モノレポ内では `uv run --directory apps/server novelai-image-mcp <command>` です。画像を生成するコマンドはすべて PNG を `NOVELAI_OUTPUT_DIR`（既定 `outputs`）に保存し、そのパスを出力します。`-o` / `--output-dir` は 1 回の呼び出しだけディレクトリを上書きします。フラグの全一覧は [`novelai-cli` スキル][skills-docs] にあります。
+導入は `pip install novelai-image-mcp`、一時的な実行は `uvx -p 3.14 novelai-image-mcp@latest <command>`、モノレポ内では `uv run --directory apps/server novelai-image-mcp <command>` です。画像を生成するコマンドはすべて PNG を `NOVELAI_OUTPUT_DIR`（既定 `outputs`）に保存し、そのパスを出力します。`-o` / `--output-dir` は 1 回の呼び出しだけディレクトリを上書きします。フラグの全一覧は [`novelai-cli` スキル][skills-docs] にあります。
 
 ## エージェントスキル
 
@@ -392,6 +437,7 @@ MIT — [LICENSE][license] を参照してください。ファイルごとの S
 [lifto-badge]: https://liftoapp.com/badges/featured-light.svg
 
 [docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/
+[quickstart-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/quickstart.html#uvx
 [reuse]: https://api.reuse.software/info/github.com/xinvxueyuan/NovelAI-Image-MCP
 [python]: https://www.python.org/downloads/
 [uv]: https://docs.astral.sh/uv/

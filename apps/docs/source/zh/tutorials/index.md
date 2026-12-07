@@ -35,7 +35,7 @@ vibe-transfer
 ## 前置条件
 
 - 一个配置好的 NovelAI 账户（见 [安装](../installation.md)）
-- 在仓库根目录成功执行过 `uv sync`
+- 已安装 uv（`uvx` 可用）并设置 `NOVELAI_TOKEN`
 - 整套教程约需 50 Anlas（Opus 档位的一次免费样本批量可能就够）
 
 ## 约定
