@@ -1,6 +1,6 @@
 # Installation
 
-NovelAI Image MCP runs on Python 3.13+ and is managed with [uv][uv] ≥ 0.5.
+NovelAI Image MCP runs on Python 3.13-3.14 and is managed with [uv][uv] ≥ 0.5.
 The repository is a uv workspace: the server lives at `apps/server/`, the
 documentation site at `apps/docs/`. A single shared virtualenv at the repo
 root holds both.

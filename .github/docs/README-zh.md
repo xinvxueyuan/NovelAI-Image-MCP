@@ -9,8 +9,8 @@
 [![CI][ci-badge]][ci-workflow]
 [![Docs][docs-badge]][docs]
 [![License: MIT][mit-badge]][license]
-[![Python 3.13+][python-badge]][python]
 [![uv][uv-badge]][uv]
+[![Python 3.13 | 3.14][python-badge]][python]
 [![REUSE status][reuse-badge]][reuse]
 [![DeepWiki][deepwiki-badge]][deepwiki]
 [![skills.sh][skills-badge]][skills-sh]
@@ -79,8 +79,9 @@ npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
 git clone https://github.com/xinvxueyuan/NovelAI-Image-MCP.git
 cd NovelAI-Image-MCP
 
-# 2. Sync the uv workspace (installs server + docs + dev tools)
-uv sync
+# 2. Sync the uv workspace with a supported interpreter (choose one)
+uv sync --python 3.13   # minimum supported
+# uv sync --python 3.14 # latest supported
 
 # 3. Configure credentials
 cp .env.example .env
@@ -433,7 +434,7 @@ MIT —— 见 [LICENSE][license]。逐文件 SPDX 标注见
 [ci-workflow]: https://github.com/xinvxueyuan/NovelAI-Image-MCP/actions/workflows/ci.yml
 [docs-badge]: https://github.com/xinvxueyuan/NovelAI-Image-MCP/actions/workflows/docs.yml/badge.svg
 [mit-badge]: https://img.shields.io/badge/License-MIT-blue.svg
-[python-badge]: https://img.shields.io/badge/python-3.13+-blue.svg
+[python-badge]: https://img.shields.io/badge/python-3.13%20%7C%203.14-blue.svg
 [uv-badge]: https://img.shields.io/badge/uv-managed-261230.svg
 [reuse-badge]: https://api.reuse.software/badge/github.com/xinvxueyuan/NovelAI-Image-MCP
 [deepwiki-badge]: https://img.shields.io/badge/DeepWiki-Ask%20DeepWiki-blue

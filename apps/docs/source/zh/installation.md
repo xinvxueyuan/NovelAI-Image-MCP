@@ -1,6 +1,6 @@
 # 安装
 
-NovelAI Image MCP 需要 Python 3.13+，并使用 [uv][uv] ≥ 0.5 进行依赖管理。
+NovelAI Image MCP 需要 Python 3.13-3.14，并使用 [uv][uv] ≥ 0.5 进行依赖管理。
 仓库采用 uv workspace 结构：服务器位于 `apps/server/`，文档站位于
 `apps/docs/`。仓库根目录下的一个共享虚拟环境同时为两者提供服务。
 

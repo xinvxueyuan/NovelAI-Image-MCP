@@ -177,7 +177,7 @@ Python 调用方可以传普通字符串，而 MCP 调用方会得到 schema
 1. **Builder 阶段**：安装 uv，导出运行时依赖（不含 dev 组），
    构建 wheel。
 2. **项目构建阶段**：通过 `uv build` 构建项目 wheel。
-3. **运行时阶段**：精简的 Python 3.13，非 root 的 `app` 用户，只安装
+3. **运行时阶段**：精简的 Python 3.14，非 root 的 `app` 用户，只安装
    预构建的 wheel —— 运行时镜像中没有编译器工具链。
 
 冒烟测试（`apps/server/docker/smoke-test.py`）被构建进一个

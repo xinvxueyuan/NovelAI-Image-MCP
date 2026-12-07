@@ -104,6 +104,8 @@ jobs:
           python-version: "3.13"
           enable-cache: true
           cache-dependency-glob: uv.lock
+      - name: Verify lockfile is current
+        run: uv lock --check
       - name: Install Python dependencies (lint + test groups)
         # Pyright's config includes tests/ (apps/server/pyproject.toml:
         # [tool.pyright] include = ["src", "tests"]), so the test group is
@@ -155,6 +157,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.13", "3.14"]
     steps:
       - name: Checkout
         # pinned from actions/checkout@v7.0.1
@@ -164,7 +167,7 @@ jobs:
         # pinned from astral-sh/setup-uv@v10.3.2
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
           enable-cache: true
           cache-dependency-glob: uv.lock
 
@@ -190,7 +193,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: coverage-report-${{ matrix.os }}
+          name: coverage-report-${{ matrix.os }}-py${{ matrix.python }}
           path: |
             apps/server/test-results/coverage.xml
             apps/server/test-results/pytest.xml
@@ -199,7 +202,7 @@ jobs:
       - name: Publish Test Results
         # pinned from EnricoMi/publish-unit-test-result-action@v2.25.0
         uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f
-        if: always() && matrix.os == 'ubuntu-latest'
+        if: always() && matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         with:
           files: apps/server/test-results/pytest.xml
 
