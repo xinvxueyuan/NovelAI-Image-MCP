@@ -15,7 +15,7 @@ graph TD
     Q{How will you use the server?}
     Q -->|Local agent on the same machine| A[stdio]
     Q -->|Remote / multi-client / production| B[streamable-http]
-    Q -->|Scripting — direct CLI use| C[CLI: novelai-image-mcp generate<br/>uv run python -m ...]
+    Q -->|Scripting — direct CLI use| C[CLI: uvx -p 3.14 novelai-image-mcp@latest generate]
     Q -->|Portable agent instructions| D[Agent skills<br/>npx skills add …]
 ```
 
@@ -37,13 +37,13 @@ CLI `--transport` flag):
 
 ```bash
 # stdio (default)
-MCP_TRANSPORT=stdio uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=stdio uvx -p 3.14 novelai-image-mcp@latest serve
 
 # streamable-http
-MCP_TRANSPORT=streamable-http uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=streamable-http uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
-See [Configuration](../configuration.md#mcp-transport) for the full list of
+See [Configuration](../configuration.md) for the full list of
 `MCP_*` variables.
 
 ```{toctree}

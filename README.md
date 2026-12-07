@@ -30,6 +30,16 @@ interface.
 
 > 📖 **Documentation**: [xinvxueyuan.github.io/NovelAI-Image-MCP][docs]
 
+## Run it now
+
+```bash
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
+
+No clone, no virtualenv, no build. Add that command to your MCP host with
+`NOVELAI_TOKEN` set and the agent can generate images. See
+[Quick start](#quick-start) or the [2-minute walkthrough][quickstart-docs].
+
 ## Three ways to drive it
 
 All three wrap the same async `NovelAIClient`; they differ in how you invoke
@@ -69,18 +79,46 @@ it.
 
 ## Quick start
 
-### 1. Install the agent skills
+You do not need to clone anything. `uvx` runs the published package and pins a
+supported Python.
+
+### 1. Run it with uvx
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
-`--yes` skips the interactive picker; `--global` installs to
-`~/.agents/skills/` so every project on the machine can use them. Drop
-`--global` to install into the current project's `.agents/skills/` instead.
-See [Agent skills](#agent-skills) for what each skill covers.
+No clone, no virtualenv, no build step. If `uvx` is missing, install
+[uv](https://docs.astral.sh/uv/) first.
 
-### 2. Install the server (from source, development)
+### 2. Add it to your MCP host
+
+`claude_desktop_config.json` (Cline, Cursor, Continue, Windsurf and Codex CLI
+snippets are in [Connect an agent](#connect-an-agent)):
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    }
+  }
+}
+```
+
+### 3. Or install it permanently
+
+```bash
+pip install novelai-image-mcp
+export NOVELAI_TOKEN=pst-...
+novelai-image-mcp serve
+```
+
+### Install from source (contributors)
+
+Only needed to modify the code, run the tests, or build the docs:
 
 ```bash
 # 1. Clone
@@ -104,13 +142,16 @@ MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
 #   → http://127.0.0.1:8000/mcp
 ```
 
-### 3. Install the server (PyPI, runtime only)
+### Optional: agent skills
 
 ```bash
-pip install novelai-image-mcp
-export NOVELAI_TOKEN=pst-...
-novelai-image-mcp serve
+npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
 ```
+
+`--yes` skips the interactive picker; `--global` installs to
+`~/.agents/skills/` so every project on the machine can use them. Drop
+`--global` to install into the current project's `.agents/skills/` instead.
+See [Agent skills](#agent-skills) for what each skill covers.
 
 ### Optional: Node tooling (contributors)
 
@@ -139,6 +180,27 @@ The MCP server supports two transports (stdio + http), all configured under
 {
   "mcpServers": {
     "novelai-image": {
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": {
+        "NOVELAI_TOKEN": "${input:novelai_token}"
+      }
+    }
+  }
+}
+```
+
+Set `NOVELAI_TOKEN` (or `NOVELAI_USERNAME` + `NOVELAI_PASSWORD`) in the host
+`env` block; `uvx` resolves the pinned interpreter from `-p 3.14`.
+
+#### Alternative: source checkout (development)
+
+Only for a working copy. Point the host at the checkout instead of `uvx`:
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
       "type": "stdio",
       "command": "uv",
       "args": [
@@ -150,30 +212,11 @@ The MCP server supports two transports (stdio + http), all configured under
         "novelai_image_mcp",
         "serve"
       ],
-      "env": {
-        "NOVELAI_TOKEN": "${input:novelai_token}"
-      }
-    }
-  }
-}
-```
-
-#### Alternative: uvx (published package)
-
-```json
-{
-  "mcpServers": {
-    "novelai-image": {
-      "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }
 }
 ```
-
-Set `NOVELAI_TOKEN` (or `NOVELAI_USERNAME` + `NOVELAI_PASSWORD`) in the host
-environment before launching — `uvx` inherits the parent shell env.
 
 ### http (remote / Docker deployment)
 
@@ -243,7 +286,7 @@ novelai-image-mcp --help
 ```
 
 Install it with `pip install novelai-image-mcp`, run it ad hoc with
-`uvx novelai-image-mcp <command>`, or from the monorepo with
+`uvx -p 3.14 novelai-image-mcp@latest <command>`, or from the monorepo with
 `uv run --directory apps/server novelai-image-mcp <command>`. Every
 image-producing command saves a PNG to `NOVELAI_OUTPUT_DIR` (default
 `outputs`) and prints its path; `-o` / `--output-dir` overrides the
@@ -463,6 +506,7 @@ commits automatically).
 [lifto-badge]: https://liftoapp.com/badges/featured-light.svg
 
 [docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/
+[quickstart-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/quickstart.html#uvx
 [reuse]: https://api.reuse.software/info/github.com/xinvxueyuan/NovelAI-Image-MCP
 [python]: https://www.python.org/downloads/
 [uv]: https://docs.astral.sh/uv/

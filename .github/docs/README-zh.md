@@ -27,6 +27,16 @@ ControlNet 标注、标签建议、Vibe 编码与账户订阅查询，全部走�
 
 > 📖 **在线文档**：[xinvxueyuan.github.io/NovelAI-Image-MCP][docs]
 
+## 立即运行
+
+```bash
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
+
+无需 clone、无需虚拟环境、无需构建。把这条命令加入 MCP host 并设置
+`NOVELAI_TOKEN`，智能体就能生成图像。详见[快速开始](#快速开始)或
+[两分钟上手][quickstart-docs]。
+
 ## 三种使用方式
 
 三者都封装同一个异步 `NovelAIClient`，区别只在调用方式。
@@ -62,17 +72,45 @@ ControlNet 标注、标签建议、Vibe 编码与账户订阅查询，全部走�
 
 ## 快速开始
 
-### 1. 安装智能体技能
+不需要克隆任何东西。`uvx` 会直接运行已发布包，并固定受支持的 Python。
+
+### 1. 用 uvx 运行
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
-`--yes` 跳过交互式选择；`--global` 安装到 `~/.agents/skills/`，
-本机所有项目都能用。去掉 `--global` 则安装到当前项目的 `.agents/skills/`。
-各技能覆盖的内容见[智能体技能](#智能体技能)。
+无需 clone、无需虚拟环境、无需构建。如果找不到 `uvx`，请先安装
+[uv](https://docs.astral.sh/uv/)。
 
-### 2. 安装服务端（从源码，开发用）
+### 2. 加入你的 MCP host
+
+Claude Desktop 的 `claude_desktop_config.json`（Cline、Cursor、Continue、
+Windsurf、Codex CLI 的片段见[接入 Agent](#接入-agent)）：
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    }
+  }
+}
+```
+
+### 3. 或持久安装
+
+```bash
+pip install novelai-image-mcp
+export NOVELAI_TOKEN=pst-...
+novelai-image-mcp serve
+```
+
+### 从源码安装（贡献者）
+
+只有修改代码、运行测试或构建文档时才需要：
 
 ```bash
 # 1. Clone
@@ -96,13 +134,15 @@ MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
 #   → http://127.0.0.1:8000/mcp
 ```
 
-### 3. 安装服务端（PyPI，仅运行时）
+### 可选：智能体技能
 
 ```bash
-pip install novelai-image-mcp
-export NOVELAI_TOKEN=pst-...
-novelai-image-mcp serve
+npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
 ```
+
+`--yes` 跳过交互式选择；`--global` 安装到 `~/.agents/skills/`，
+本机所有项目都能用。去掉 `--global` 则安装到当前项目的 `.agents/skills/`。
+各技能覆盖的内容见[智能体技能](#智能体技能)。
 
 ### 可选：Node 工具链（贡献者）
 
@@ -128,6 +168,27 @@ MCP 服务端在 `mcpServers` 下支持两种传输（stdio + http）：
 {
   "mcpServers": {
     "novelai-image": {
+      "command": "uvx",
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
+      "env": {
+        "NOVELAI_TOKEN": "${input:novelai_token}"
+      }
+    }
+  }
+}
+```
+
+请在宿主 `env` 块中设置 `NOVELAI_TOKEN`（或 `NOVELAI_USERNAME` +
+`NOVELAI_PASSWORD`）；`uvx` 通过 `-p 3.14` 固定解释器。
+
+#### 备选：源码检出（开发）
+
+仅用于本地工作副本。让宿主指向源码目录而不是 `uvx`：
+
+```json
+{
+  "mcpServers": {
+    "novelai-image": {
       "type": "stdio",
       "command": "uv",
       "args": [
@@ -139,30 +200,11 @@ MCP 服务端在 `mcpServers` 下支持两种传输（stdio + http）：
         "novelai_image_mcp",
         "serve"
       ],
-      "env": {
-        "NOVELAI_TOKEN": "${input:novelai_token}"
-      }
-    }
-  }
-}
-```
-
-#### 备选：uvx（已发布的包）
-
-```json
-{
-  "mcpServers": {
-    "novelai-image": {
-      "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }
 }
 ```
-
-请在宿主环境中预先设置 `NOVELAI_TOKEN`（或 `NOVELAI_USERNAME` +
-`NOVELAI_PASSWORD`）—— `uvx` 会继承父 Shell 的环境变量。
 
 ### http（远程 / Docker 部署）
 
@@ -230,7 +272,7 @@ novelai-image-mcp --help
 ```
 
 安装方式：`pip install novelai-image-mcp`；临时运行：
-`uvx novelai-image-mcp <command>`；在单体仓库内：
+`uvx -p 3.14 novelai-image-mcp@latest <command>`；在单体仓库内：
 `uv run --directory apps/server novelai-image-mcp <command>`。
 每个产图命令都会把 PNG 保存到 `NOVELAI_OUTPUT_DIR`（默认 `outputs`）
 并打印其路径；`-o` / `--output-dir` 可只对本次调用覆盖目录。完整参数列表见
@@ -443,6 +485,7 @@ MIT —— 见 [LICENSE][license]。逐文件 SPDX 标注见
 [lifto-badge]: https://liftoapp.com/badges/featured-light.svg
 
 [docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/
+[quickstart-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/quickstart.html#uvx
 [reuse]: https://api.reuse.software/info/github.com/xinvxueyuan/NovelAI-Image-MCP
 [python]: https://www.python.org/downloads/
 [uv]: https://docs.astral.sh/uv/

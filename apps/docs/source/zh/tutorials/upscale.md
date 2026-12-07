@@ -30,7 +30,7 @@ Anlas 消耗随源分辨率增长。如果要在批量场景下放大，先调�
 ## 3. 等价的 CLI 命令
 
 ```bash
-uv run python -m novelai_image_mcp upscale ./portrait.png --factor 4
+uvx -p 3.14 novelai-image-mcp@latest upscale ./portrait.png --factor 4
 ```
 
 ## 4. 工作流：生成 → 放大

@@ -7,9 +7,9 @@ as a long-lived service.
 ## Run
 
 ```bash
-MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
+MCP_TRANSPORT=http uvx -p 3.14 novelai-image-mcp@latest serve
 # or via the CLI flag:
-uv run python -m novelai_image_mcp serve --transport http
+uvx -p 3.14 novelai-image-mcp@latest serve --transport http
 ```
 
 The server binds to `127.0.0.1:8000/mcp` by default. Override with
@@ -20,7 +20,7 @@ MCP_TRANSPORT=http \
 MCP_HOST=0.0.0.0 \
 MCP_PORT=9000 \
 MCP_PATH=/mcp \
-uv run python -m novelai_image_mcp serve
+uvx -p 3.14 novelai-image-mcp@latest serve
 ```
 
 ## URL
@@ -218,5 +218,5 @@ For Kubernetes, replace the volume with a PersistentVolumeClaim.
 
 - [stdio transport](stdio.md)
 - [Insiders header, routing and audit](../development/insiders-and-routing.md)
-- [Configuration](../configuration.md#mcp-transport)
+- [Configuration](../configuration.md)
 - [Docker Compose file](https://github.com/xinvxueyuan/NovelAI-Image-MCP/blob/main/docker-compose.yml)

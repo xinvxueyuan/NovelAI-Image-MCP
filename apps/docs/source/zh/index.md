@@ -6,74 +6,72 @@
 :align: center
 ```
 
-一个 [MCP（模型上下文协议）][mcp] 服务器，把 **NovelAI 图像生成**
-暴露为 AI 智能体可调用的工具 —— Claude Desktop、Cline、
-自定义智能体以及远程客户端均可接入。
+**让你的 AI 智能体直接生成 NovelAI 图像 —— 无需克隆仓库。**
 
-它基于 FastMCP 4（MCP SDK v2 `mcp>=2.3.0` 之上的 fastmcp 框架）构建，让智能体能够通过标准的
-MCP 工具接口生成图像（txt2img / img2img / inpaint）、放大、运行 Director
-工具（线稿、表情、背景移除等）、使用 ControlNet 标注、推荐标签、编码 vibe、
-查询账户订阅信息等。
+NovelAI Image MCP 把 txt2img、img2img、局部重绘、放大、Director 工具、
+ControlNet 标注、标签建议、Vibe 编码与账户查询暴露为标准 MCP 工具。
+既可以在本地通过 stdio 运行，也可以远程通过 streamable HTTP 提供服务。
 
-[mcp]: https://modelcontextprotocol.io/
+## 用 uvx 开始
 
----
+```bash
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
 
-## 特性
+无需 clone、无需虚拟环境、无需构建。`uvx` 会下载已发布包、固定 Python 3.14，
+并启动 stdio 服务器。设置 `NOVELAI_TOKEN`，把命令加入你的 MCP host，
+智能体就能生成图像。
 
-- **11 个 MCP 工具**，覆盖完整的 NovelAI 图像 API 接口。
-- **两种传输方式**：stdio（本地智能体）与 streamable-http（远程 / 多客户端）。
-- **双重返回形式**：base64 `Image` 内容块（让智能体直接 *看到* 图像）**以及**
-  保存到磁盘的 PNG 文件（路径以文本形式返回）。
-- **异步 + 同步**：异步工具处理器 + 一个 `typer` CLI 用于直接调用。
-- **Agent 技能**：三个 [skills.sh](https://skills.sh) 包（`novelai-cli`、
-  `novelai-mcp-tools`、`novelai-workflows`），教会 AI 智能体如何驱动
-  CLI 与 MCP 工具。
-- **uv 管理的 monorepo**，MIT 协议，Docker-ready，文档站由 GitHub Pages 托管。
+- [**快速开始（2 分钟）**](quickstart.md) —— uvx、token、host 配置、第一张图
+- [Agent host 配置](transports/agent-hosts.md) —— Claude Desktop、Cline、Cursor、Continue、Windsurf、Codex CLI
+- [CLI 参考](tools/index.md) —— 在 shell 中调用同一套工具
 
----
+## 选择你的路径
 
-## 入门
+| 我想要…… | 从这里开始 | 需要准备 |
+|---|---|---|
+| 2 分钟内用起来 | [快速开始](quickstart.md) | `uv` + NovelAI token |
+| 持久安装 | [安装选项](installation.md) | `uv` 或 `pip` |
+| 接入我的 agent host | [Agent hosts](transports/agent-hosts.md) | `uvx` |
+| 远程部署或 Docker | [HTTP 传输](transports/http.md) | Docker 或一台主机 |
+| 开发或贡献代码 | [开发](development/index.md) | Git + Python 3.13/3.14 |
+
+## 它能做什么
+
+- **11 个 MCP 工具**，覆盖 NovelAI 图像 API：生成、图生图、局部重绘、放大、
+  Director、标注、标签、Vibe、账户。
+- **两种传输方式**：本地智能体用 stdio，远程 / 多客户端用 streamable HTTP。
+- **智能体看得到图像**：返回 base64 `Image` 内容块，同时把 PNG 保存到磁盘。
+- **异步工具 + 同步 CLI**：既可以从 MCP host 调用，也可以在 shell 脚本里使用。
+- **Agent 技能**：可选的 skills.sh 包，教会编码智能体 CLI 与工具参数。
+
+## 文档
 
 ```{toctree}
 :maxdepth: 2
-:caption: 入门
+:caption: 从这里开始
+:hidden:
+
+quickstart
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: 安装与配置
 :hidden:
 
 installation
-quickstart
 configuration
 ```
 
 ```{toctree}
-:maxdepth: 1
-:caption: 工具参考
+:maxdepth: 2
+:caption: 使用
 :hidden:
 
 tools/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: 教程
-:hidden:
-
 tutorials/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: 传输方式
-:hidden:
-
 transports/index
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: 技能
-:hidden:
-
 skills
 ```
 
@@ -102,19 +100,6 @@ about/license
 about/changelog
 about/tool-validation
 ```
-
----
-
-## 快速链接
-
-- [快速开始](quickstart.md) —— 安装、配置并生成你的第一张图像
-- [工具参考](tools/index.md) —— 每个 MCP 工具、参数与示例
-- [传输方式](transports/index.md) —— stdio 与 streamable-http
-- [Agent 技能](skills.md) —— 教会 AI 智能体 CLI + MCP 工具的 skills.sh 包
-- [API 参考](api/index.md) —— autodoc 生成的 Python API
-- [贡献指南](development/contributing.md) —— 如何为服务器贡献代码
-
----
 
 ## 项目链接
 

@@ -55,7 +55,7 @@ hed = await ctx.session.call_tool("annotate_image", {
 ### CLI
 
 ```bash
-uv run python -m novelai_image_mcp annotate ./photo.png --model midas
+uvx -p 3.14 novelai-image-mcp@latest annotate ./photo.png --model midas
 ```
 
 ## ヒント

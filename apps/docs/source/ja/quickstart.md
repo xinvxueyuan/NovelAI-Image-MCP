@@ -1,222 +1,152 @@
 # クイックスタート
 
-このページでは、サーバーのインストール、認証情報の設定、5 分以内に最初の
-画像を生成するまでの手順を説明します。
+NovelAI Image MCP を最も手早く使う方法は `uvx` です。リポジトリの clone、
+仮想環境の作成、グローバルインストールは**不要**です。
+
+(uvx)=
+
+## uvx で実行（推奨）
+
+```bash
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
+
+`uvx` は [uv](https://docs.astral.sh/uv/) に同梱されています。コマンドが
+見つからない場合は、先に [uv をインストール](installation.md) して
+ください。`-p 3.14` は対応 Python を固定し、`@latest` は最新の公開リリースを
+選びます。
 
 :::{note}
-このガイドは、すでに [インストール](installation.md) を完了していることを
-前提としています。
+`serve` は **stdio** サーバーを起動します。stdin から MCP JSON-RPC を読み、
+stdout に応答を書き込むため、通常はターミナルではなく MCP host から起動します。
+シェルで試す場合は、以下の CLI コマンドを使ってください。
 :::
 
----
+## 1. NovelAI token を設定する
 
-## 1. サーバーを起動する (stdio)
-
-デフォルトのトランスポートは **stdio** です — Claude Desktop や Cline のような
-ローカルエージェント向けです。フォアグラウンドプロセスとして実行します。
+<https://novelai.net> → **アカウント** → **API** で永続 API token を作成し、
+サーバーを起動するシェルでエクスポートします：
 
 ```bash
-uv run python -m novelai_image_mcp serve
+export NOVELAI_TOKEN=pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-サーバーは stdin から読み取り、JSON-RPC レスポンスを stdout に書き出します。
-クライアントが接続するまで何も表示されません。終了するには `Ctrl+C` を
-押してください。
-
-## 2. 画像を生成する (CLI)
-
-MCP ホストを立ち上げずに手軽に試すには、同期の `typer` CLI を使用します。
-
-```bash
-uv run python -m novelai_image_mcp generate \
-  --prompt "a cat sitting on a windowsill, masterpiece, best quality" \
-  --width 832 \
-  --height 1216
+```powershell
+$env:NOVELAI_TOKEN = "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-CLI は保存された PNG のパスを出力します。
+MCP host を使う場合は、host の `env` ブロックに入れてください（次の手順）。
 
-```text
-outputs/generate-YYYYMMDD-HHMMSS-NNN.png
-```
+## 2. MCP host にサーバーを追加する
 
-ファイルを開くと、生成された猫の画像が表示されます。
-
-:::{tip}
-**CLI を AI エージェントに操作させたいですか?** [エージェントスキル](skills.md) を
-`npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP` でインストールすると、
-コーディングエージェント (Claude Code、Codex、Copilot など) が、ドキュメントを
-貼り付けることなく CLI コマンドと MCP ツールのパラメーターを理解します。
-:::
-
-## 3. HTTP 経由で生成する
-
-サーバーを HTTP 経由でリモートクライアントに公開するには、以下を実行します。
-
-```bash
-MCP_TRANSPORT=streamable-http uv run python -m novelai_image_mcp serve
-```
-
-サーバーはデフォルトで <http://127.0.0.1:8000/mcp> でリッスンします。
-ホストとポートは `MCP_HOST` / `MCP_PORT` で上書きできます。
-
-## 4. Claude Desktop を接続する
-
-`claude_desktop_config.json` を編集します (macOS: `~/Library/Application Support/Claude/`、Windows: `%APPDATA%\Claude\`)。
-
-```json
-{
-  "mcpServers": {
-    "novelai-image": {
-      "type": "stdio",
-      "command": "uv",
-      "args": [
-        "run",
-        "--directory",
-        "/path/to/NovelAI-Image-MCP",
-        "python",
-        "-m",
-        "novelai_image_mcp",
-        "serve"
-      ],
-      "env": {
-        "NOVELAI_TOKEN": "${input:novelai_token}"
-      }
-    }
-  }
-}
-```
-
-`${input:novelai_token}` はホスト側で定義されたシークレット参照です —
-お使いの MCP ホストのシークレット UI (Claude Desktop、Cline など) を
-参照してください。1 回限りのテストでは、リテラルトークンを直接記述する
-こともできます。
-
-### 代替案: uvx (公開パッケージ)
-
-PyPI からインストールした場合、以下の省略記法が使えます。
+Claude Desktop（`claude_desktop_config.json`）：
 
 ```json
 {
   "mcpServers": {
     "novelai-image": {
       "command": "uvx",
-      "args": ["novelai-image-mcp", "serve"],
+      "args": ["-p", "3.14", "novelai-image-mcp@latest", "serve"],
       "env": { "NOVELAI_TOKEN": "pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
     }
   }
 }
 ```
 
-ホストのシェルで `NOVELAI_TOKEN` を設定してください — `uvx` は親環境を
-引き継ぎます。
+host を再起動します。`novelai-image` という 11 個のツールを持つサーバーが
+表示されるはずです。エージェントに *「狐の水彩画を生成して」* と頼み、
+`generate_image` が呼ばれることを確認してください。
 
-### 代替案: http (リモート / Docker)
+Cline、Cursor、Continue、Windsurf、Codex CLI の設定は
+[Agent hosts](transports/agent-hosts.md) を参照してください。
 
-サーバーを別の場所で実行している場合 (例: リモートホスト上で
-`docker compose up`)、ホストから URL に直接アクセスします。
+## 3. CLI から画像を生成する
 
-```json
-{
-  "mcpServers": {
-    "novelai-image-http": {
-      "type": "http",
-      "url": "http://127.0.0.1:8000/mcp",
-      "headers": {
-        "Authorization": "Bearer pst-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-      }
-    }
-  }
-}
-```
-
-`http://127.0.0.1:8000/mcp` は、ご自身でデプロイしたエンドポイント
-(例: TLS 終端リバースプロキシ背後の `https://mcp.example.com/mcp`) に
-置き換えてください。
-
-Claude Desktop を再起動すると、11 個のツールを備えた `novelai-image`
-MCP サーバーが登録されます。Claude に *「水彩画でキツネを描いて」* と
-頼んでみて、`generate_image` が呼び出される様子を観察してください。
-
-その他のエージェントホスト (Cline、Cursor、Continue、Windsurf、Codex CLI)
-については、[エージェントホスト](transports/agent-hosts.md) を参照してください。
-
-## 5. アカウント残高を確認する
-
-長時間の生成セッションの前に、Anlas 残高を確認しましょう。
+MCP host は不要です。同じパッケージをワンショット CLI として実行します：
 
 ```bash
-uv run python -m novelai_image_mcp info
+uvx -p 3.14 novelai-image-mcp@latest generate \
+  --prompt "a cat sitting on a windowsill, masterpiece, best quality" \
+  --width 832 \
+  --height 1216
 ```
 
-```json
-{
-  "tier": 3,
-  "active": true,
-  "accountType": 1,
-  "expiresAt": 1790000000,
-  "isGracePeriod": false,
-  "isNewCustomer": false,
-  "isPaypal": false,
-  "paymentProcessor": "stripe",
-  "paymentProcessorData": null,
-  "perks": {
-    "maxPriorityActions": 100,
-    "startPriority": 5,
-    "contextTokens": 8192,
-    "unlimitedMaxPriority": true,
-    "moduleTrainingSteps": 0
-  },
-  "trainingStepsLeft": {
-    "fixedTrainingStepsLeft": 10000,
-    "purchasedTrainingSteps": 0
-  }
-}
+CLI は保存した PNG のパスを表示します：
+
+```text
+outputs/generate-YYYYMMDD-HHMMSS-NNN.png
 ```
 
-または、エージェントから `get_subscription` MCP ツールを呼び出します。
+## 4. 任意：HTTP で提供する
 
----
+リモートクライアントや常駐サービス向け：
 
-## 次のよくあるステップ
+```bash
+MCP_TRANSPORT=streamable-http uvx -p 3.14 novelai-image-mcp@latest serve
+```
 
-- すべてのパラメーターは [ツールリファレンス](tools/index.md) を参照
-- [チュートリアル](tutorials/index.md) を試す — img2img、inpaint、アップスケール、ControlNet
-- [エージェントスキル](skills.md) をインストールする — AI エージェントに CLI と MCP ツールを教える
-- 環境変数で [生成デフォルト](configuration.md) を調整する
-- 本番運用向けに [Docker 化](transports/http.md) する
+```powershell
+$env:MCP_TRANSPORT = "streamable-http"
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
+
+サーバーは既定で <http://127.0.0.1:8000/mcp> をリッスンします。
+`MCP_HOST` / `MCP_PORT` / `MCP_PATH` で上書きできます。認証とデプロイの詳細は
+[HTTP トランスポート](transports/http.md) を参照してください。
+
+## 5. アカウントを確認する
+
+```bash
+uvx -p 3.14 novelai-image-mcp@latest info
+```
+
+Anlas を消費せずに、プランと Anlas 残高を返します。エージェントから
+`get_subscription` MCP ツールを呼ぶこともできます。
+
+## 別のインストール方法
+
+- **常設 CLI インストール** — `uv tool install` / `pip install` / Docker：
+  [インストールオプション](installation.md)
+- **ソースチェックアウト** — clone、編集、テスト、コントリビュート：
+  [開発](development/index.md)
+- **エージェントスキル** — コーディングエージェントに CLI とツールパラメータを
+  教える：[Agent スキル](skills.md)
 
 ## トラブルシューティング
 
-:::{admonition} 認証エラー
+:::{admonition} `uvx` が見つからない
 :class: warning
 
-以下のようなエラーが表示された場合:
+先に uv をインストールしてください：[uv をインストール](installation.md)。
+:::
+
+:::{admonition} 認証情報エラー
+:class: warning
+
+次のエラーが出る場合：
 
 ```text
 RuntimeError: NovelAI credentials are not configured: set NOVELAI_TOKEN or
 NOVELAI_USERNAME + NOVELAI_PASSWORD (see .env.example).
 ```
 
-`.env` ファイルが存在し、`pst-` で始まる有効な `NOVELAI_TOKEN` が含まれて
-いることを確認してください。`info` サブコマンドは、Anlas を消費せずに
-認証を検証する最も手軽な方法です。
+`uvx` を起動する環境（または MCP host の `env` ブロック）に、`pst-` で始まる
+`NOVELAI_TOKEN` が設定されているか確認してください。`info` サブコマンドは
+Anlas を消費せずに認証を確認できる最も安価な方法です。
 :::
 
 :::{admonition} 初回実行が遅い
 :class: tip
 
-初回の `uv sync` は約 60 個の wheel をダウンロードします。2 回目以降は
-キャッシュを再利用し、数秒で完了します。企業プロキシ環境下の場合は、
-`UV_HTTP_TIMEOUT=300` (秒) を設定して、遅いネットワークでのタイムアウトを
-回避してください。
+初回の `uvx` はパッケージと依存関係をダウンロードします。2 回目以降は uv の
+キャッシュを使います。社内プロキシ環境では `UV_HTTP_TIMEOUT=300`（秒）を
+設定してください。
 :::
 
 :::{admonition} 画像が保存されない
 :class: warning
 
-`NOVELAI_OUTPUT_DIR` (デフォルト: `outputs`) を確認してください。ディレクトリは
-サーバーを実行するユーザーが書き込み可能である必要があります。Docker の場合、
-ディレクトリは `/app/outputs` で、名前付きボリューム (`novelai-outputs`) に
-裏打ちされています。
+`NOVELAI_OUTPUT_DIR`（既定：`outputs`）を確認してください。サーバーを実行する
+ユーザーが書き込める必要があります。Docker では `/app/outputs` で、名前付き
+ボリューム `novelai-outputs` に保存されます。
 :::
