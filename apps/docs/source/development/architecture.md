@@ -180,7 +180,7 @@ is a multi-stage build:
 1. **Builder stage**: installs uv, exports runtime deps (no dev groups),
    builds wheels.
 2. **Project build stage**: builds the project wheel via `uv build`.
-3. **Runtime stage**: slim Python 3.13, non-root `app` user, installs
+3. **Runtime stage**: slim Python 3.14, non-root `app` user, installs
    pre-built wheels only — no compiler toolchain in the runtime image.
 
 The smoke test (`apps/server/docker/smoke-test.py`) is built into a

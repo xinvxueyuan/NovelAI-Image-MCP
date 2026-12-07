@@ -1,6 +1,6 @@
 # インストール
 
-NovelAI Image MCP は Python 3.13+ で動作し、[uv][uv] ≥ 0.5 で管理されます。
+NovelAI Image MCP は Python 3.13-3.14 で動作し、[uv][uv] ≥ 0.5 で管理されます。
 リポジトリは uv ワークスペース構成になっており、サーバーは `apps/server/`、
 ドキュメントサイトは `apps/docs/` に配置されています。リポジトリルートに
 単一の共有仮想環境が保持されます。

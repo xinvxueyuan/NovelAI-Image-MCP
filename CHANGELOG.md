@@ -18,7 +18,9 @@ per-release section headings. This file is the human-curated companion.
 
 ### Changed
 
-- _Nothing yet._
+- Python 3.14 is now supported alongside 3.13. The package metadata accepts
+  `>=3.13,<3.15`; CI tests both versions, and the Docker image uses
+  `python:3.14-slim`.
 
 ### Fixed
 

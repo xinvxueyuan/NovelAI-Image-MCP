@@ -82,7 +82,7 @@ updates:
           - "*"
 
   # ── Docker base image ─────────────────────────────────────────────
-  # Bumps the `python:3.13-slim` base image digest in apps/server/Dockerfile.
+  # Bumps the `python:3.14-slim` base image digest in apps/server/Dockerfile.
   - package-ecosystem: docker
     directory: /apps/server
     schedule:
@@ -96,3 +96,9 @@ updates:
       - "docker"
     commit-message:
       prefix: "⬆️ build(deps):"
+    ignore:
+      # The server package supports Python 3.13-3.14; 3.15+ needs a
+      # deliberate requires-python bump and a new test matrix entry.
+      - dependency-name: python
+        versions:
+          - ">=3.15"
