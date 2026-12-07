@@ -18,9 +18,7 @@ per-release section headings. This file is the human-curated companion.
 
 ### Changed
 
-- Python 3.14 is now supported alongside 3.13. The package metadata accepts
-  `>=3.13,<3.15`; CI tests both versions, and the Docker image uses
-  `python:3.14-slim`.
+- _Nothing yet._
 
 ### Fixed
 
@@ -29,6 +27,34 @@ per-release section headings. This file is the human-curated companion.
 ### Security
 
 - _Nothing yet._
+
+## [0.9.0] — 2026-12-07
+
+### Added
+
+- **Python 3.14 support.** The server and docs packages now declare
+  `requires-python = ">=3.13,<3.15"` and carry the Python 3.14 classifier.
+  CI runs the full test suite on 3.13 and 3.14 across Ubuntu, Windows and
+  macOS; the Docker image and the Docs/Release workflows use Python 3.14.
+  Python 3.13 remains fully supported.
+
+### Changed
+
+- `uv.lock` now carries Python 3.14 resolution markers and cp314 wheels.
+  `prek` moves to 0.6.1, `eslint` to 10.16.0, and `markdownlint-cli2` to
+  0.24.2; the GitHub Actions used by CI, Docs and Release are updated.
+- Dependabot ignores Python >=3.15 until a deliberate interpreter upgrade.
+
+### Fixed
+
+- _Nothing yet._
+
+### Security
+
+- **The two open `glob` Dependabot alerts are closed** by moving `glob` from
+  14.0.3 to 14.0.8 (GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g, medium).
+  `minimatch` (11.0.10) and `cross-spawn` (7.1.2) are refreshed as part of
+  the same transitive-dependency maintenance.
 
 ## [0.8.0] — 2026-11-23
 
