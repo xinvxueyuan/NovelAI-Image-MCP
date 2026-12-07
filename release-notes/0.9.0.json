@@ -1,0 +1,33 @@
+{
+  "version": "0.9.0",
+  "date": "2026-12-07",
+  "summary": "Python 3.14 is now supported alongside 3.13. The package metadata accepts `>=3.13,<3.15`, CI runs the full test suite on both interpreters across Ubuntu, Windows and macOS, and the Docker image plus the Docs/Release workflows use Python 3.14. No MCP tools, prompts, resources or CLI commands change.",
+  "highlights": [
+    {
+      "title": "Python 3.14 support",
+      "body": "The server and docs packages now accept Python 3.13-3.14. The CI matrix runs on both versions across all three operating systems, and the published Docker image uses `python:3.14-slim`. Python 3.13 remains fully supported, so there is no migration step."
+    }
+  ],
+  "sections": [
+    {
+      "title": "🔁 Changed",
+      "items": [
+        "`requires-python` is now `>=3.13,<3.15`; the wheel and sdist carry the Python 3.14 classifier.",
+        "The Docker image and the Docs/Release workflows run on Python 3.14.",
+        "`uv.lock` includes 3.14 resolution markers and cp314 wheels; `prek` is refreshed to 0.6.1.",
+        "Dependabot ignores Python >=3.15 until support is deliberately added."
+      ]
+    },
+    {
+      "title": "🛡️ Security",
+      "items": [
+        "`glob` 14.0.8 closes GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g (medium); `minimatch` and `cross-spawn` are refreshed in the same maintenance pass."
+      ]
+    },
+    {
+      "title": "📝 Notes",
+      "items": "No MCP tools, prompts, resources, CLI commands, configuration keys or output formats change. Python 3.13 remains supported; no migration is required."
+    }
+  ],
+  "upgrade_notes": "No action is required. Operators on Python 3.13 can stay there; Python 3.14 is now also supported. The Docker image now runs Python 3.14."
+}
