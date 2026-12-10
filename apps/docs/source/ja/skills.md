@@ -14,7 +14,7 @@ NovelAI Image MCP は 3 つの相補的な方法で操作できます。いず�
 プロジェクト固有のワークフローを学ぶ markdown の指示ファイルです。CLI や MCP ツールを
 置き換えるものではなく、いつ、どのように使うかをエージェントに *導く* ものです。
 
-[skills-sh]: https://skills.sh
+[skills-sh]: https://www.skills.sh
 
 ---
 
@@ -22,7 +22,7 @@ NovelAI Image MCP は 3 つの相補的な方法で操作できます。いず�
 
 ```bash
 # Install all three skills globally (Claude Code, Codex, Copilot, …)
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 `--yes` フラグは対話的な選択プロンプトをスキップし、`--global` は `~/.agents/skills/` に
@@ -100,5 +100,5 @@ graph TD
 - [ツールリファレンス](tools/index.md) — 11 個の MCP ツール、パラメーター、例
 - [チュートリアル](tutorials/index.md) — エンドツーエンドのワークフロー
 - [トランスポート](transports/index.md) — stdio と streamable-http
-- [skills.sh ページ](https://skills.sh/xinvxueyuan/NovelAI-Image-MCP) — インストール / セキュリティ評価
+- [skills.sh ページ](https://www.skills.sh/xinvxueyuan/novelai-image-mcp) — インストール / セキュリティ評価
 - [エージェントホストの設定](transports/agent-hosts.md) — Claude Desktop、Cline、Cursor など

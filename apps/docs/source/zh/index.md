@@ -43,7 +43,7 @@ uvx -p 3.14 novelai-image-mcp@latest serve
 - **两种传输方式**：本地智能体用 stdio，远程 / 多客户端用 streamable HTTP。
 - **智能体看得到图像**：返回 base64 `Image` 内容块，同时把 PNG 保存到磁盘。
 - **异步工具 + 同步 CLI**：既可以从 MCP host 调用，也可以在 shell 脚本里使用。
-- **Agent 技能**：可选的 skills.sh 包，教会编码智能体 CLI 与工具参数。
+- **Agent 技能**：可选的 [skills.sh](https://www.skills.sh) 包，教会编码智能体 CLI 与工具参数。
 
 ## 文档
 

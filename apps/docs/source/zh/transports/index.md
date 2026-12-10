@@ -18,7 +18,7 @@ graph TD
     Q -->|Portable agent instructions| D[Agent skills<br/>npx skills add …]
 ```
 
-技能不是传输方式 —— 它们是 [skills.sh](https://skills.sh) 包，用来教 AI 智能体
+技能不是传输方式 —— 它们是 [skills.sh](https://www.skills.sh) 包，用来教 AI 智能体
 *如何*使用 CLI 或 MCP 工具。当你希望自己的编码智能体（Claude Code、Codex、
 Copilot……）无需人工提示就了解本项目的命令与参数时，就安装它们。详见
 [Agent 技能](../skills.md)。

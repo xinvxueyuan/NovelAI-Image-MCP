@@ -30,7 +30,7 @@ vibe-transfer
 :::{tip}
 The **`novelai-workflows`** agent skill packages these multi-tool pipelines
 into a portable format your AI agent can read at runtime. Install it with
-`npx skills add xinvxueyuan/NovelAI-Image-MCP` — see
+`npx skills add xinvxueyuan/novelai-image-mcp` — see
 [Agent skills](../skills.md) for details.
 :::
 

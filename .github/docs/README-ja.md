@@ -125,7 +125,7 @@ MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
 ### オプション：エージェントスキル
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 `--yes` は対話的な選択をスキップし、`--global` は `~/.agents/skills/` に導入してマシン上の全プロジェクトで使えるようにします。`--global` を外すと現在のプロジェクトの `.agents/skills/` に入ります。各スキルの内容は[エージェントスキル](#エージェントスキル)を参照してください。
@@ -256,7 +256,7 @@ novelai-image-mcp --help
 `skills/` に 3 つの [skills.sh][skills-site] パッケージが同梱されています。AI エージェント（Claude Code、Codex、GitHub Copilot、Cursor など）に CLI と MCP ツールの扱い方を教えるので、ドキュメントを会話に貼り付ける必要はありません。
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 ```mermaid
@@ -432,7 +432,7 @@ MIT — [LICENSE][license] を参照してください。ファイルごとの S
 [uv-badge]: https://img.shields.io/badge/uv-managed-261230.svg
 [reuse-badge]: https://api.reuse.software/badge/github.com/xinvxueyuan/NovelAI-Image-MCP
 [deepwiki-badge]: https://img.shields.io/badge/DeepWiki-Ask%20DeepWiki-blue
-[skills-badge]: https://skills.sh/b/xinvxueyuan/NovelAI-Image-MCP
+[skills-badge]: https://www.skills.sh/b/xinvxueyuan/novelai-image-mcp
 [product-hunt-badge]: https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1206099&theme=light&t=1784973837616
 [lifto-badge]: https://liftoapp.com/badges/featured-light.svg
 
@@ -442,13 +442,13 @@ MIT — [LICENSE][license] を参照してください。ファイルごとの S
 [python]: https://www.python.org/downloads/
 [uv]: https://docs.astral.sh/uv/
 [deepwiki]: https://deepwiki.com/xinvxueyuan/NovelAI-Image-MCP
-[skills-sh]: https://skills.sh/xinvxueyuan/NovelAI-Image-MCP
+[skills-sh]: https://www.skills.sh/xinvxueyuan/novelai-image-mcp
 [product-hunt]: https://www.producthunt.com/products/novelai-image-mcp?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-novelai-image-mcp
 [lifto]: https://liftoapp.com/product/novelai-image-mcp
 [mcp]: https://modelcontextprotocol.io/
 [contributing]: ../../CONTRIBUTING.md
 [docs-source]: ../../apps/docs/source/
-[skills-site]: https://skills.sh
+[skills-site]: https://www.skills.sh
 [skills-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/skills.html
 [tools-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/tools/index.html
 [insiders-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/development/insiders-and-routing.html

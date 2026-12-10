@@ -159,7 +159,7 @@ Agent 技能位于 `skills/<name>/SKILL.md`，并在仓库根目录的
    技能表。
 
 完整的脚手架约定（frontmatter 规则、H1 = 技能名、description < 200 字符、
-YAML 特殊字符的引号规则）见 `AGENTS.md` → "Agent Skills (skills.sh)"。
+YAML 特殊字符的引号规则）见 `AGENTS.md` → "Agent Skills (`skills.sh`)"。
 
 ## 翻译文档
 

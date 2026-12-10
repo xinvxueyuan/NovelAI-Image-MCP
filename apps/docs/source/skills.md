@@ -14,7 +14,7 @@ files that an AI agent (Claude Code, Codex, GitHub Copilot, Cursor, …) reads
 at runtime to learn project-specific workflows. They don't replace the CLI or
 MCP tools; they *guide* an agent on when and how to use them.
 
-[skills-sh]: https://skills.sh
+[skills-sh]: https://www.skills.sh
 
 ---
 
@@ -22,7 +22,7 @@ MCP tools; they *guide* an agent on when and how to use them.
 
 ```bash
 # Install all three skills globally (Claude Code, Codex, Copilot, …)
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 The `--yes` flag skips the interactive selection prompt; `--global` installs
@@ -99,5 +99,5 @@ duplicate each other's core content.
 - [Tools reference](tools/index.md) — the 11 MCP tools, parameters, examples
 - [Tutorials](tutorials/index.md) — end-to-end workflows
 - [Transports](transports/index.md) — stdio vs streamable-http
-- [skills.sh page](https://skills.sh/xinvxueyuan/NovelAI-Image-MCP) — install / security assessment
+- [skills.sh page](https://www.skills.sh/xinvxueyuan/novelai-image-mcp) — install / security assessment
 - [Agent host setup](transports/agent-hosts.md) — Claude Desktop, Cline, Cursor, …

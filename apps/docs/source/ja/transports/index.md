@@ -18,7 +18,7 @@ graph TD
     Q -->|Portable agent instructions| D[Agent skills<br/>npx skills add …]
 ```
 
-スキルはトランスポートではありません — [skills.sh](https://skills.sh) のパッケージで、
+スキルはトランスポートではありません — [skills.sh](https://www.skills.sh) のパッケージで、
 AI エージェントに CLI や MCP ツールの *使い方* を教えるものです。コーディング
 エージェント (Claude Code、Codex、Copilot など) に、手動のプロンプトなしで
 プロジェクトのコマンドとパラメーターを理解させたいときにインストールします。詳細は
