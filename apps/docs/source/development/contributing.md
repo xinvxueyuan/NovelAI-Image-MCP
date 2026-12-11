@@ -158,7 +158,7 @@ Agent skills live under `skills/<name>/SKILL.md` and are registered in
 4. Update the [Agent skills](../skills.md) docs page and the README skills
    table if the skill is user-facing.
 
-See `AGENTS.md` → "Agent Skills (skills.sh)" for the full scaffold
+See `AGENTS.md` → "Agent Skills (`skills.sh`)" for the full scaffold
 conventions (frontmatter rules, H1 = skill name, description < 200 chars,
 quoting rules for YAML special characters).
 

@@ -175,7 +175,7 @@ pnpm docs:serve                                      # sphinx-autobuild 实时�
   与之兼容（见上条 warning），httpx 也兼容。不要为"跨平台一致性"切到
   Selector 事件循环——会破坏 curl_cffi 的 IOCP 路径。
 - **Agent Skills（skills.sh）**：仓库根 `skills/` 目录包含可被
-  `npx skills add xinvxueyuan/NovelAI-Image-MCP` 安装的 agent 技能。
+  `npx skills add xinvxueyuan/novelai-image-mcp` 安装的 agent 技能。
   每个 skill 是一个子目录（`skills/<name>/SKILL.md`），遵循 skills.sh
   格式。`skills.sh.json` 在仓库根，按 section 分组技能
   （CLI / MCP Tools / Workflows）。**SKILL.md scaffold 规范**：

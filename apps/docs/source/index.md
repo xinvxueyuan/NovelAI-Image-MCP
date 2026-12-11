@@ -45,7 +45,7 @@ command to your MCP host, and your agent can generate images.
 - **Images the agent can see**: base64 `Image` content blocks plus PNG files on
   disk.
 - **Async tools + sync CLI**: use it from an MCP host or a shell script.
-- **Agent skills**: optional skills.sh packages that teach coding agents the CLI
+- **Agent skills**: optional [skills.sh](https://www.skills.sh) packages that teach coding agents the CLI
   and tool parameters.
 
 ## Documentation

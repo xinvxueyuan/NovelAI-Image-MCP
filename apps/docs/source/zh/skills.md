@@ -13,7 +13,7 @@ Agent 技能是 [skills.sh][skills-sh] 包 —— 一种 markdown 指令文件�
 （Claude Code、Codex、GitHub Copilot、Cursor……）在运行时读取它来学习项目特有的
 工作流。它们不取代 CLI 或 MCP 工具；它们*指导*智能体在何时、如何用它们。
 
-[skills-sh]: https://skills.sh
+[skills-sh]: https://www.skills.sh
 
 ---
 
@@ -21,7 +21,7 @@ Agent 技能是 [skills.sh][skills-sh] 包 —— 一种 markdown 指令文件�
 
 ```bash
 # Install all three skills globally (Claude Code, Codex, Copilot, …)
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 `--yes` 标志跳过交互式选择提示；`--global` 安装到 `~/.agents/skills/`，
@@ -95,5 +95,5 @@ graph TD
 - [工具参考](tools/index.md) —— 11 个 MCP 工具、参数与示例
 - [教程](tutorials/index.md) —— 端到端工作流
 - [传输方式](transports/index.md) —— stdio 与 streamable-http
-- [skills.sh 页面](https://skills.sh/xinvxueyuan/NovelAI-Image-MCP) —— 安装 / 安全性评估
+- [skills.sh 页面](https://www.skills.sh/xinvxueyuan/novelai-image-mcp) —— 安装 / 安全性评估
 - [智能体宿主配置](transports/agent-hosts.md) —— Claude Desktop、Cline、Cursor……

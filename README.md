@@ -145,7 +145,7 @@ MCP_TRANSPORT=http uv run python -m novelai_image_mcp serve
 ### Optional: agent skills
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 `--yes` skips the interactive picker; `--global` installs to
@@ -300,7 +300,7 @@ agents (Claude Code, Codex, GitHub Copilot, Cursor, …) how to drive the CLI an
 the MCP tools, so you do not have to paste docs into the conversation.
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 ```mermaid
@@ -501,7 +501,7 @@ commits automatically).
 [uv-badge]: https://img.shields.io/badge/uv-managed-261230.svg
 [reuse-badge]: https://api.reuse.software/badge/github.com/xinvxueyuan/NovelAI-Image-MCP
 [deepwiki-badge]: https://img.shields.io/badge/DeepWiki-Ask%20DeepWiki-blue
-[skills-badge]: https://skills.sh/b/xinvxueyuan/NovelAI-Image-MCP
+[skills-badge]: https://www.skills.sh/b/xinvxueyuan/novelai-image-mcp
 [product-hunt-badge]: https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1206099&theme=light&t=1784973837616
 [lifto-badge]: https://liftoapp.com/badges/featured-light.svg
 
@@ -511,13 +511,13 @@ commits automatically).
 [python]: https://www.python.org/downloads/
 [uv]: https://docs.astral.sh/uv/
 [deepwiki]: https://deepwiki.com/xinvxueyuan/NovelAI-Image-MCP
-[skills-sh]: https://skills.sh/xinvxueyuan/NovelAI-Image-MCP
+[skills-sh]: https://www.skills.sh/xinvxueyuan/novelai-image-mcp
 [product-hunt]: https://www.producthunt.com/products/novelai-image-mcp?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-novelai-image-mcp
 [lifto]: https://liftoapp.com/product/novelai-image-mcp
 [mcp]: https://modelcontextprotocol.io/
 [contributing]: CONTRIBUTING.md
 [docs-source]: apps/docs/source/
-[skills-site]: https://skills.sh
+[skills-site]: https://www.skills.sh
 [skills-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/skills.html
 [tools-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/tools/index.html
 [insiders-docs]: https://xinvxueyuan.github.io/NovelAI-Image-MCP/development/insiders-and-routing.html

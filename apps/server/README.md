@@ -8,7 +8,7 @@ Project overview in your language (this page remains in English).
 |---|---|---|
 | [English](https://github.com/xinvxueyuan/NovelAI-Image-MCP/blob/main/README.md) | [简体中文](https://github.com/xinvxueyuan/NovelAI-Image-MCP/blob/main/.github/docs/README-zh.md) | [日本語](https://github.com/xinvxueyuan/NovelAI-Image-MCP/blob/main/.github/docs/README-ja.md) |
 
-[![skills.sh](https://skills.sh/b/xinvxueyuan/NovelAI-Image-MCP)](https://skills.sh/xinvxueyuan/NovelAI-Image-MCP)
+[![skills.sh](https://www.skills.sh/b/xinvxueyuan/novelai-image-mcp)](https://www.skills.sh/xinvxueyuan/novelai-image-mcp)
 
 An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that
 exposes **NovelAI image generation** as tools for AI agents (Claude Desktop,
@@ -61,12 +61,12 @@ MCP_TRANSPORT=http novelai-image-mcp serve
 
 ## Agent skills
 
-Three [skills.sh](https://skills.sh) packages (`novelai-cli`,
+Three [skills.sh](https://www.skills.sh) packages (`novelai-cli`,
 `novelai-mcp-tools`, `novelai-workflows`) teach AI agents how to drive the
 CLI and MCP tools:
 
 ```bash
-npx skills add --yes --global xinvxueyuan/NovelAI-Image-MCP
+npx skills add --yes --global xinvxueyuan/novelai-image-mcp
 ```
 
 ## License

@@ -162,7 +162,7 @@ uv run --package novelai-image-mcp-docs sphinx-autobuild apps/docs/source apps/d
 
 完全なスキャフォールド規約 (frontmatter のルール、H1 = スキル名、description は
 200 文字未満、YAML 特殊文字の引用ルール) については、`AGENTS.md` →
-「Agent Skills (skills.sh)」を参照してください。
+「Agent Skills (`skills.sh`)」を参照してください。
 
 ## ドキュメントの翻訳
 

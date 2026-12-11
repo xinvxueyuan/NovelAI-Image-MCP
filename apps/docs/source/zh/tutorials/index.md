@@ -28,7 +28,7 @@ vibe-transfer
 
 :::{tip}
 **`novelai-workflows`** agent 技能把这些多工具流水线打包成 AI 智能体在运行时
-可以读取的可移植格式。用 `npx skills add xinvxueyuan/NovelAI-Image-MCP`
+可以读取的可移植格式。用 `npx skills add xinvxueyuan/novelai-image-mcp`
 安装 —— 详见 [Agent 技能](../skills.md)。
 :::
 

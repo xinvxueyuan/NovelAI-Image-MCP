@@ -30,7 +30,7 @@ vibe-transfer
 :::{tip}
 **`novelai-workflows`** エージェントスキルは、これらの複数ツールのパイプラインを、
 AI エージェントが実行時に読める可搬な形式にまとめたものです。
-`npx skills add xinvxueyuan/NovelAI-Image-MCP` でインストールできます — 詳細は
+`npx skills add xinvxueyuan/novelai-image-mcp` でインストールできます — 詳細は
 [エージェントスキル](../skills.md) を参照してください。
 :::
 
