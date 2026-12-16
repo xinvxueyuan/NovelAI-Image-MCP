@@ -32,9 +32,10 @@ updates:
   # The root pyproject.toml holds the workspace declaration + repo-wide
   # dev tools (reuse, prek); apps/server/pyproject.toml holds the server
   # runtime + per-package dev tools (ruff, pyright, pytest, poethepoet).
-  # uv.lock is updated by the `uv lock` step in the post-update command so
-  # the lockfile and manifest stay in sync.
-  - package-ecosystem: pip
+  # The `uv` ecosystem updates pyproject.toml and uv.lock in the same PR.
+  # Do not switch back to `pip`: it only rewrites the manifest, leaving
+  # uv.lock stale and failing `uv lock --check` in CI (see PR #65).
+  - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
