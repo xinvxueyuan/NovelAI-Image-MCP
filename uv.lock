@@ -14,11 +14,11 @@ members = [
 
 [manifest.dependency-groups]
 dev = [
-    { name = "prek", specifier = ">=0.6.0" },
+    { name = "prek", specifier = ">=0.6.1" },
     { name = "reuse", extras = ["charset-normalizer"], specifier = ">=6.3.0" },
 ]
 lint = [
-    { name = "prek", specifier = ">=0.6.0" },
+    { name = "prek", specifier = ">=0.6.1" },
     { name = "reuse", extras = ["charset-normalizer"], specifier = ">=6.3.0" },
 ]
 
