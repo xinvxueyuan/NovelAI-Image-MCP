@@ -1,0 +1,33 @@
+{
+  "version": "0.9.1",
+  "date": "2026-12-17",
+  "summary": "A maintenance patch: documentation now leads with the `uvx` one-liner, the GHCR major/minor aliases stay in sync on manual release re-runs, Dependabot's `uv` ecosystem keeps `uv.lock` fresh, and development tooling is updated. No MCP tools, prompts, resources, CLI commands or output formats change.",
+  "highlights": [
+    {
+      "title": "Docs lead with uvx",
+      "body": "The landing page and quick start put `uvx -p 3.14 novelai-image-mcp@latest` first. Installation is a list of options and the source checkout is a contributor-only path; every runnable command in the docs, READMEs and agent-host configs uses the same form."
+    }
+  ],
+  "sections": [
+    {
+      "title": "🔁 Changed",
+      "items": [
+        "`uv-build` moves to `>=0.13.15,<0.14` and `prek` to `>=0.6.1`.",
+        "npm devDependencies: `eslint` 10.17.0, `eslint-plugin-turbo` 2.11.14, `rimraf` 6.1.5 and `turbo` 2.11.14."
+      ]
+    },
+    {
+      "title": "🐛 Fixed",
+      "items": [
+        "Manual `workflow_dispatch` release runs now refresh the GHCR `X.Y` and `X` aliases: `publish-ghcr` derives them from the validated `VERSION` and emits raw tags instead of relying on `type=semver`.",
+        "The root Dependabot Python ecosystem is `uv` rather than `pip`, so dependency PRs refresh `uv.lock` alongside `pyproject.toml`; `test_repo_config.py` guards the configuration.",
+        "skills.sh links across READMEs and docs use the canonical `https://www.skills.sh/...` URL and lowercase repository slug, avoiding a 308 redirect."
+      ]
+    },
+    {
+      "title": "📝 Notes",
+      "items": "No file under `apps/server/src` changes, so the published wheel differs from 0.9.0 only in its version string. The docs and release pipeline changes take effect for this release's own tag."
+    }
+  ],
+  "upgrade_notes": "No action is required. No MCP tools, prompts, resources, CLI commands, configuration keys or output formats change."
+}

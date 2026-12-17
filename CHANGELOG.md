@@ -28,6 +28,40 @@ per-release section headings. This file is the human-curated companion.
 
 - _Nothing yet._
 
+## [0.9.1] — 2026-12-17
+
+### Added
+
+- _Nothing yet._
+
+### Changed
+
+- **Documentation leads with `uvx`.** The landing page and quick start are
+  restructured for end users: the `uvx -p 3.14 novelai-image-mcp@latest`
+  one-liner comes first, installation is a list of options, and a source
+  checkout is a contributor-only path. Every runnable command across the
+  docs, READMEs and agent-host configs uses the same form.
+- Development tooling is refreshed: `uv-build` to `>=0.13.15,<0.14`, `prek`
+  to `>=0.6.1`, and the npm devDependencies `eslint` 10.17.0,
+  `eslint-plugin-turbo` 2.11.14, `rimraf` 6.1.5 and `turbo` 2.11.14.
+
+### Fixed
+
+- **GHCR aliases stay in sync on manual re-runs.** `publish-ghcr` derives
+  the `X.Y` and `X` aliases from the validated `VERSION` and emits them as
+  raw tags, so `workflow_dispatch` runs update the major/minor aliases
+  instead of publishing only the raw version.
+- **Dependabot keeps `uv.lock` in sync.** The root Python ecosystem is now
+  `uv` rather than `pip`, so Dependabot refreshes `pyproject.toml` and
+  `uv.lock` in the same PR; `test_repo_config.py` guards the configuration.
+- **skills.sh links are canonical.** READMEs and docs use
+  `https://www.skills.sh/...` and the lowercase repository slug, avoiding a
+  308 redirect that broke linkcheck and non-redirecting clients.
+
+### Security
+
+- _Nothing yet._
+
 ## [0.9.0] — 2026-12-07
 
 ### Added
