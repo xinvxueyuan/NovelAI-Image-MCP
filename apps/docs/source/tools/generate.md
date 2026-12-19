@@ -131,8 +131,9 @@ re-denoise of the input; above 0.7, it drifts toward a fresh text-to-image.
 
 ## `inpaint`
 
-Locally redraw a region of an image. The region is defined by a mask —
-non-transparent pixels are regenerated.
+Locally redraw a region of an image. For V4+, use white on black or paint on a
+transparent canvas. The server samples the center of each 8×8 cell and sends
+a binary mask at the output resolution.
 
 ### Parameters
 
@@ -140,10 +141,11 @@ non-transparent pixels are regenerated.
 |---|---|---|---|
 | `prompt` | `str` | *required* | Prompt for the regenerated region. |
 | `image` | `str` | *required* | Base64-encoded input PNG/JPEG. |
-| `mask` | `str` | *required* | Base64-encoded mask. Non-transparent = redraw. |
+| `mask` | `str` | *required* | Base64 PNG or JPEG. See the [mask tutorial](../tutorials/inpaint.md). |
 | `negative_prompt` | `str` | `""` | Negative prompt for the region. |
 | `model` | `str \| None` | default | **Must** be an inpaint model (e.g. `nai-diffusion-4-5-full-inpainting` or `nai-diffusion-5-full-inpainting`). |
-| `strength` / `noise` / `width` / `height` / `steps` / `scale` / `sampler` / `seed` / `n_samples` / `quality` / `uc_preset` / `noise_schedule` / `cfg_rescale` / `extra_noise_seed` | (see `image_to_image`) | (same defaults) | |
+| `strength` | `float` | 1 (V4+) | V4+ accepts 0.01–1 and defaults to 1 for full redraw. V3 keeps 0.01–0.99 and defaults to 0.3. |
+| `noise` / `width` / `height` / `steps` / `scale` / `sampler` / `seed` / `n_samples` / `quality` / `uc_preset` / `noise_schedule` / `cfg_rescale` / `extra_noise_seed` | (see `image_to_image`) | (same defaults) | |
 
 ### Example
 

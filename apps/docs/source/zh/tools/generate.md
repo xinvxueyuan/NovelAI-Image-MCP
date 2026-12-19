@@ -128,7 +128,8 @@ await ctx.session.call_tool("image_to_image", {
 
 ## `inpaint`
 
-对图像的某个区域做局部重绘。区域由蒙版定义 —— 非透明像素会被重新生成。
+对图像中的指定区域做局部重绘。V4 及以上模型支持黑底白色选区，也可以在透明画布上涂抹。
+服务端采样每个 8×8 像素格的中心点，提交与输出图像同尺寸的二值蒙版。
 
 ### 参数
 
@@ -136,10 +137,11 @@ await ctx.session.call_tool("image_to_image", {
 |---|---|---|---|
 | `prompt` | `str` | *必填* | 针对被重绘区域的提示词。 |
 | `image` | `str` | *必填* | base64 编码的输入 PNG/JPEG。 |
-| `mask` | `str` | *必填* | base64 编码的蒙版。非透明 = 重绘。 |
+| `mask` | `str` | *必填* | Base64 编码的 PNG 或 JPEG。参见[蒙版教程](../tutorials/inpaint.md)。 |
 | `negative_prompt` | `str` | `""` | 针对该区域的负向提示词。 |
 | `model` | `str \| None` | 默认值 | **必须**是 inpaint 模型（例如 `nai-diffusion-4-5-full-inpainting` 或 `nai-diffusion-5-full-inpainting`）。 |
-| `strength` / `noise` / `width` / `height` / `steps` / `scale` / `sampler` / `seed` / `n_samples` / `quality` / `uc_preset` / `noise_schedule` / `cfg_rescale` / `extra_noise_seed` | （见 `image_to_image`） | （相同默认值） | |
+| `strength` | `float` | 1 (V4+) | V4 及以上支持 0.01–1，默认 1 表示完全重绘。V3 保持 0.01–0.99，默认 0.3。 |
+| `noise` / `width` / `height` / `steps` / `scale` / `sampler` / `seed` / `n_samples` / `quality` / `uc_preset` / `noise_schedule` / `cfg_rescale` / `extra_noise_seed` | （见 `image_to_image`） | （相同默认值） | |
 
 ### 示例
 

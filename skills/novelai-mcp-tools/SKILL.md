@@ -100,8 +100,8 @@ All parameters below are optional unless noted; unset values fall back to
 | Param | Range | Default | Notes |
 |---|---|---|---|
 | `image` | base64 PNG/JPEG (required) | — | The source image. |
-| `mask` | base64 PNG/JPEG | — | **Required for `inpaint`.** Non-transparent pixels = region to redraw. |
-| `strength` | 0.01–0.99 | 0.3 | How far the result diverges from the input. Higher = more change. |
+| `mask` | base64 PNG (V4+ also JPEG) | — | **Required for `inpaint`.** V3 needs opaque strokes on transparent PNG. V4+ also accepts white on black, samples 8×8 cells and limits base64 input to 16 MiB. |
+| `strength` | 0.01–1 for V4+ inpaint, otherwise 0.01–0.99 | 1 for V4+ inpaint, otherwise 0.3 | Higher values redraw more. |
 | `noise` | 0–0.99 | 0.0 | Extra variation added on top. |
 | `extra_noise_seed` | int | random | Seed for the noise layer (independent of `seed`). |
 
@@ -240,7 +240,7 @@ image_to_image(prompt="...", image=<base64>, strength=0.75, noise=0.1)
 inpaint(
     prompt="a book in her hand",
     image=<base64>,
-    mask=<base64 of mask where non-transparent = redraw>,
+    mask=<base64 of mask with white selection on black>,
     model="nai-diffusion-4-5-full-inpainting",   # inpaint model required
     strength=0.5
 )

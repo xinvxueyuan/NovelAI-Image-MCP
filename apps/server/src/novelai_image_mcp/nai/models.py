@@ -255,7 +255,7 @@ class GenerationRequest:
     skip_cfg_above_sigma: int | None = None
     legacy: bool = False
     legacy_v3_extend: bool = False
-    inpaint_img2img_strength: int | None = None
+    inpaint_img2img_strength: float | None = None
     straight_alpha: bool = False
     # Cost-estimation mode. A price estimate is computed from resolution, steps,
     # SMEA and strength alone, so it needs neither the image bytes nor the mask,
@@ -296,16 +296,23 @@ class GenerationRequest:
             and not self.image
         ):
             raise ValueError("image-conditioned actions require an image")
+        v4_inpaint = self.action is Action.INPAINT and is_v4_model(self.model)
         if self.action in {Action.IMG2IMG, Action.INPAINT}:
             if self.strength is None:
-                object.__setattr__(self, "strength", 0.3)
+                object.__setattr__(self, "strength", 1.0 if v4_inpaint else 0.3)
             if self.noise is None:
                 object.__setattr__(self, "noise", 0.0)
             if self.extra_noise_seed is None:
                 object.__setattr__(
                     self, "extra_noise_seed", secrets.randbelow(2**32 - 7)
                 )
-        if (
+        if v4_inpaint:
+            amount = self.inpaint_img2img_strength
+            if amount is None:
+                object.__setattr__(self, "inpaint_img2img_strength", self.strength)
+            elif not 0.01 <= amount <= 1.0:
+                raise ValueError("inpaint strength must be between 0.01 and 1")
+        elif (
             self.model in {Model.V4_5, Model.V4_5_INPAINT, Model.V5, Model.V5_INPAINT}
             and self.inpaint_img2img_strength is None
         ):
@@ -315,8 +322,9 @@ class GenerationRequest:
                 raise ValueError("inpainting requires a mask")
             if not is_inpaint_model(self.model):
                 raise ValueError("inpainting requires an inpainting model")
-        if self.strength is not None and not 0.01 <= self.strength <= 0.99:
-            raise ValueError("strength must be between 0.01 and 0.99")
+        maximum = 1.0 if v4_inpaint else 0.99
+        if self.strength is not None and not 0.01 <= self.strength <= maximum:
+            raise ValueError(f"strength must be between 0.01 and {maximum}")
         if self.noise is not None and not 0 <= self.noise <= 0.99:
             raise ValueError("noise must be between 0 and 0.99")
         if not 0.1 <= self.controlnet_strength <= 2:

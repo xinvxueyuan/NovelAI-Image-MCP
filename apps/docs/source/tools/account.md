@@ -98,7 +98,7 @@ Mirrors NovelAI's public web-client cost formula.
 | `n_samples` | `int` | `1` | Number of images. |
 | `model` | `str` | `"nai-diffusion-4-5-full"` | Target model. |
 | `action` | `str` | `"generate"` | `generate`, `img2img`, or `infill` (inpaint). |
-| `strength` | `float \| None` | `None` | Required for `img2img` / `infill` (0.01–0.99). |
+| `strength` | `float \| None` | `None` | Optional. V4+ `infill` accepts 0.01–1. V3 `infill` and `img2img` accept 0.01–0.99. Only `img2img` scales the price by strength. |
 | `smea` | `bool \| None` | `None` | SMEA enabled. |
 | `smea_dynamic` | `bool \| None` | `None` | Dynamic SMEA enabled. |
 | `auto_smea` | `bool` | `False` | Auto SMEA. |
