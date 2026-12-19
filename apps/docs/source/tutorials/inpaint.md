@@ -7,8 +7,12 @@ fix anatomy, remove an object, change a background, swap a face.
 
 - A `*_inpainting` model. The standard V4.5 inpaint model is
   `nai-diffusion-4-5-full-inpainting`.
-- A **mask** — a PNG where non-transparent (alpha > 0) pixels mark the
-  region to regenerate.
+- A **mask** at the input size. Paint opaque strokes on transparent PNG,
+  or use white for edits and black to keep the original.
+
+On V4+, a mask with transparency uses alpha. Opaque masks use luminance.
+Values above 155 select the cell. Strokes thinner than 8 pixels can miss
+all sample points. Enlarge the selection if the tool reports an empty mask.
 
 ## 1. Create the mask
 

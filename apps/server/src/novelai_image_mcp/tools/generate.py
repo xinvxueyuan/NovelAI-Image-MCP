@@ -235,7 +235,7 @@ async def inpaint(
     mask: str,
     negative_prompt: str = "",
     model: Model | None = None,
-    strength: Annotated[float, Field(ge=0.01, le=0.99)] = 0.3,
+    strength: Annotated[float, Field(ge=0.01, le=1)] | None = None,
     noise: Annotated[float, Field(ge=0.0, le=0.99)] = 0.0,
     width: int | None = None,
     height: int | None = None,
@@ -255,9 +255,10 @@ async def inpaint(
 ) -> list[Any]:
     """Inpaint (locally redraw) a region of an image.
 
-    ``image`` and ``mask`` are base64-encoded PNG/JPEG; the mask marks
-    the region to regenerate (non-transparent pixels are redrawn). Requires an
-    inpainting model such as ``nai-diffusion-4-5-full-inpainting`` or
+    ``image`` and ``mask`` are base64-encoded PNG/JPEG. For V4+, paint on a
+    transparent canvas or use white to edit and black to keep. Masks are sampled
+    on an 8x8 grid. Strength defaults to 1 (full redraw) on V4+.
+    Requires an inpainting model such as ``nai-diffusion-4-5-full-inpainting`` or
     ``nai-diffusion-5-full-inpainting``.
     """
     settings = app.settings

@@ -131,8 +131,8 @@ await ctx.session.call_tool("image_to_image", {
 
 ## `inpaint`
 
-画像の一部を局所的に再描画します。領域はマスクで定義され、不透明なピクセルが
-再生成されます。
+画像の一部を再描画します。V4 以降では黒地に白で描くか、透明なキャンバスに描きます。
+サーバーは 8×8 ピクセルごとに中心をサンプリングし、出力と同じ解像度の二値マスクを送ります。
 
 ### パラメーター
 
@@ -140,10 +140,11 @@ await ctx.session.call_tool("image_to_image", {
 |---|---|---|---|
 | `prompt` | `str` | *必須* | 再生成する領域のプロンプト。 |
 | `image` | `str` | *必須* | base64 でエンコードされた入力 PNG/JPEG。 |
-| `mask` | `str` | *必須* | base64 でエンコードされたマスク。不透明 = 再描画。 |
+| `mask` | `str` | *必須* | Base64 形式の PNG または JPEG。[マスクの作成方法](../tutorials/inpaint.md)を参照。 |
 | `negative_prompt` | `str` | `""` | 領域に対するネガティブプロンプト。 |
 | `model` | `str \| None` | デフォルト | inpaint モデル (例: `nai-diffusion-4-5-full-inpainting` または `nai-diffusion-5-full-inpainting`) で **なければなりません**。 |
-| `strength` / `noise` / `width` / `height` / `steps` / `scale` / `sampler` / `seed` / `n_samples` / `quality` / `uc_preset` / `noise_schedule` / `cfg_rescale` / `extra_noise_seed` | (`image_to_image` を参照) | (同じデフォルト) | |
+| `strength` | `float` | 1 (V4+) | V4 以降は 0.01–1 で、既定値の 1 は完全な再描画です。V3 は 0.01–0.99 で既定値は 0.3 です。 |
+| `noise` / `width` / `height` / `steps` / `scale` / `sampler` / `seed` / `n_samples` / `quality` / `uc_preset` / `noise_schedule` / `cfg_rescale` / `extra_noise_seed` | (`image_to_image` を参照) | (同じデフォルト) | |
 
 ### 例
 
