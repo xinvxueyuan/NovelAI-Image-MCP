@@ -18,6 +18,8 @@ _REMOVE_WHITESPACE = str.maketrans("", "", whitespace)
 
 def normalize_mask(mask: str, width: int, height: int) -> str:
     """Sample one coverage value per cell and send a full-size binary PNG."""
+    if width < _CELL or height < _CELL:
+        raise NovelAIImageError("Inpaint target must be at least 8x8 pixels")
     # Bound the raw input, including whitespace, before making any copies.
     if len(mask) > _MAX_MASK_CHARS:
         raise NovelAIImageError("Base64 inpaint mask exceeds 16 MiB")
@@ -30,8 +32,8 @@ def normalize_mask(mask: str, width: int, height: int) -> str:
         with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as image:
             if image.width * image.height > _MAX_INPUT_PIXELS:
                 raise NovelAIImageError("Inpaint mask exceeds 16 megapixels")
-            # Inspect opacity before sampling. A transparent canvas can use
-            # any brush color, including black. Opaque masks use luminance.
+            # Use alpha only if it can mark at least one pixel as unselected.
+            # Otherwise use luminance, even for a slightly translucent mask.
             alpha = (
                 image.convert("RGBA").getchannel("A")
                 if image.has_transparency_data

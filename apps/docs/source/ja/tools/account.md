@@ -97,7 +97,7 @@ API を呼び出さずに生成の Anlas コストを見積もります。NovelA
 | `n_samples` | `int` | `1` | 画像の枚数。 |
 | `model` | `str` | `"nai-diffusion-4-5-full"` | 対象モデル。 |
 | `action` | `str` | `"generate"` | `generate`、`img2img`、`infill` (inpaint) のいずれか。 |
-| `strength` | `float \| None` | `None` | `img2img` / `infill` では必須 (0.01–0.99)。 |
+| `strength` | `float \| None` | `None` | 省略可。V4 以降の `infill` は 0.01–1、V3 の `infill` と `img2img` は 0.01–0.99 です。強度に応じて料金が変わるのは `img2img` のみです。 |
 | `smea` | `bool \| None` | `None` | SMEA を有効化。 |
 | `smea_dynamic` | `bool \| None` | `None` | 動的 SMEA を有効化。 |
 | `auto_smea` | `bool` | `False` | 自動 SMEA。 |

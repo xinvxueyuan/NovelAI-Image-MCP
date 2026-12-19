@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastmcp.dependencies import Depends
+from fastmcp.tools import Tool
 from pydantic import Field
 
 from ..deps import get_client
-from ..nai import Action, GenerationRequest, Model, NovelAIClient
+from ..nai import Action, GenerationRequest, Model, NovelAIClient, is_v4_model
 from ..schemas import AnlasEstimate
 from ..server import mcp
 from ._errors import translate_errors
@@ -64,11 +65,6 @@ async def get_user_data(
     return await client.get_user_data()
 
 
-@mcp.tool(
-    title="Estimate Anlas cost",
-    tags={"novelai", "account"},
-    annotations=OFFLINE_ANNOTATIONS,
-)
 @translate_errors
 async def estimate_anlas_cost(
     width: int,
@@ -77,7 +73,7 @@ async def estimate_anlas_cost(
     n_samples: Annotated[int, Field(ge=1, le=_MAX_SAMPLES)] = 1,
     model: Model = Model.V4_5,
     action: Action = Action.GENERATE,
-    strength: Annotated[float, Field(ge=0.01, le=0.99)] | None = None,
+    strength: Annotated[float, Field(ge=0.01, le=1)] | None = None,
     smea: bool | None = None,
     smea_dynamic: bool | None = None,
     auto_smea: bool = False,
@@ -88,6 +84,8 @@ async def estimate_anlas_cost(
     Mirrors NovelAI's public web-client cost formula. ``action`` is one of
     ``generate``, ``img2img``, ``infill`` (inpaint). For
     ``img2img``, ``strength`` (0.01-0.99) scales the cost proportionally.
+    For ``infill``, strength accepts 0.01-1 on V4+ and 0.01-0.99 on V3.
+    It does not affect the inpainting price.
     ``smea`` / ``smea_dynamic`` / ``auto_smea`` apply the SMEA
     multiplier. ``opus`` grants a free sample when the request is within
     Opus limits. Returns ``{"anlas": <cost>, "opus_free_sample": <bool>}``.
@@ -114,7 +112,7 @@ async def estimate_anlas_cost(
         smea=smea,
         smea_dynamic=smea_dynamic,
         auto_smea=auto_smea,
-        strength=strength if action is not Action.GENERATE else None,
+        strength=strength,
         # Estimation has no image or mask to hand over, and the price does not
         # depend on them; `estimate_only` relaxes exactly those two
         # requirements (see `GenerationRequest.__post_init__`).
@@ -128,5 +126,22 @@ async def estimate_anlas_cost(
     )
     return AnlasEstimate(anlas=cost, opus_free_sample=free_sample)
 
+
+_estimate_tool = Tool.from_function(
+    estimate_anlas_cost,
+    title="Estimate Anlas cost",
+    tags={"novelai", "account"},
+    annotations=OFFLINE_ANNOTATIONS,
+)
+# The default action is generate, while an omitted model defaults to V4.5.
+_estimate_tool.parameters["if"] = {
+    "required": ["action"],
+    "properties": {
+        "action": {"const": Action.INPAINT.value},
+        "model": {"enum": [model.value for model in Model if is_v4_model(model)]},
+    },
+}
+_estimate_tool.parameters["else"] = {"properties": {"strength": {"maximum": 0.99}}}
+mcp.add_tool(_estimate_tool)
 
 __all__ = ["estimate_anlas_cost", "get_subscription", "get_user_data"]

@@ -12,9 +12,9 @@ fix anatomy, remove an object, change a background, swap a face.
   since an opaque black background can select the entire image.
 
 V4+ also accepts white on black (white edits, black keeps). The base64
-mask is limited to 16 MiB including whitespace. Transparent masks use
-alpha and opaque masks use luminance.
-Values above 155 select the cell. Strokes thinner than 8 pixels can miss
+mask is limited to 16 MiB including whitespace. If any pixel has an alpha
+value of 155 or less, the entire mask uses alpha. Otherwise it uses luminance.
+Sampled values above 155 select the cell. Strokes thinner than 8 pixels can miss
 all sample points. Enlarge the selection if the tool reports an empty mask.
 
 ## 1. Create the mask
@@ -152,8 +152,9 @@ a `NovelAIValidationError`.
 :::
 
 :::{tip}
-**Feather the mask.** Hard mask edges create visible seams. Soften the
-mask's alpha with a Gaussian blur (5–10 px radius) for smoother transitions.
+**Check the selection boundary.** V4+ converts each 8×8 cell to black or
+white. Blurring the mask can shift the boundary, but the submitted mask
+does not retain soft edges.
 :::
 
 ## What's next?

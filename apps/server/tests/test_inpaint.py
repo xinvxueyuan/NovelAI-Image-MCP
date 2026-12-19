@@ -76,6 +76,23 @@ def test_threshold_and_grid_sized_input() -> None:
     assert wire.getchannel("R").getbbox() == (64, 0, 128, 64)
 
 
+def test_alpha_switch_and_binary_edges() -> None:
+    mask = Image.new("RGBA", (128, 64), (0, 0, 0, 200))
+    mask.paste((255, 255, 255, 156), (0, 0, 64, 64))
+    # All alpha values exceed 155, so only the white half is selected.
+    wire = _decode(_params(mask))
+    assert wire.getchannel("R").getbbox() == (0, 0, 64, 64)
+    # A single off-grid pixel switches the whole mask to alpha before sampling.
+    mask.putpixel((0, 0), (255, 255, 255, 155))
+    assert _decode(_params(mask)).getcolors() == [(128 * 64, (255, 255, 255, 255))]
+
+
+@pytest.mark.parametrize(("width", "height"), [(7, 8), (8, 7)])
+def test_target_must_fit_one_cell(width: int, height: int) -> None:
+    with pytest.raises(NovelAIImageError, match="at least 8x8"):
+        normalize_mask("invalid", width, height)
+
+
 def test_empty_after_sampling_fails_before_generation() -> None:
     mask = Image.new("L", (128, 64))
     mask.putpixel((0, 0), 255)
