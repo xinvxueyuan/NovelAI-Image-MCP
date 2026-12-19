@@ -3,6 +3,7 @@
 import base64
 from binascii import Error as Base64Error
 from io import BytesIO
+from string import whitespace
 
 from PIL import Image
 
@@ -11,12 +12,17 @@ from .exceptions import NovelAIImageError
 _CELL = 8
 _THRESHOLD = 155
 _MAX_INPUT_PIXELS = 4096 * 4096
+_MAX_MASK_CHARS = 16 * 1024 * 1024
+_REMOVE_WHITESPACE = str.maketrans("", "", whitespace)
 
 
 def normalize_mask(mask: str, width: int, height: int) -> str:
     """Sample one coverage value per cell and send a full-size binary PNG."""
+    # Bound the raw input, including whitespace, before making any copies.
+    if len(mask) > _MAX_MASK_CHARS:
+        raise NovelAIImageError("Base64 inpaint mask exceeds 16 MiB")
     try:
-        data = base64.b64decode("".join(mask.split()), validate=True)
+        data = base64.b64decode(mask.translate(_REMOVE_WHITESPACE), validate=True)
     except (Base64Error, ValueError) as exc:
         raise NovelAIImageError("Invalid base64 inpaint mask") from exc
 

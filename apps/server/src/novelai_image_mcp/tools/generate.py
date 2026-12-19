@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastmcp.dependencies import Depends
+from fastmcp.tools import Tool
 from fastmcp.utilities.types import Image
 from pydantic import Field
 
@@ -27,6 +28,7 @@ from ..nai import (
 from ..output import route_output_dir, save_image
 from ..routing import RoutingContext
 from ..server import mcp
+from ..settings import get_novelai_settings
 from ._errors import translate_errors
 from ._meta import IMAGE_WRITE_ANNOTATIONS
 
@@ -223,11 +225,6 @@ async def image_to_image(
     )
 
 
-@mcp.tool(
-    title="Inpaint a region",
-    tags={"novelai", "generation"},
-    annotations=IMAGE_WRITE_ANNOTATIONS,
-)
 @translate_errors
 async def inpaint(
     prompt: str,
@@ -235,7 +232,11 @@ async def inpaint(
     mask: str,
     negative_prompt: str = "",
     model: Model | None = None,
-    strength: Annotated[float, Field(ge=0.01, le=1)] | None = None,
+    strength: Annotated[
+        float,
+        Field(ge=0.01, le=1, description="0.01–0.99 on V3, 0.01–1 on V4+."),
+    ]
+    | None = None,
     noise: Annotated[float, Field(ge=0.0, le=0.99)] = 0.0,
     width: int | None = None,
     height: int | None = None,
@@ -255,9 +256,11 @@ async def inpaint(
 ) -> list[Any]:
     """Inpaint (locally redraw) a region of an image.
 
-    ``image`` and ``mask`` are base64-encoded PNG/JPEG. For V4+, paint on a
-    transparent canvas or use white to edit and black to keep. Masks are sampled
-    on an 8x8 grid. Strength defaults to 1 (full redraw) on V4+.
+    Supply a base64 PNG/JPEG image and a base64 mask. For V3, use a PNG
+    with opaque strokes on a transparent background (strength 0.01–0.99,
+    default 0.3). V4+ also accepts white on black (PNG/JPEG), samples
+    8x8 cells and limits the encoded mask to 16 MiB. V4+ strength ranges
+    from 0.01 to 1 (default 1, full redraw).
     Requires an inpainting model such as ``nai-diffusion-4-5-full-inpainting`` or
     ``nai-diffusion-5-full-inpainting``.
     """
@@ -295,5 +298,25 @@ async def inpaint(
         routing=routing,
     )
 
+
+def _inpaint_tool(default_model: str) -> Tool:
+    tool = Tool.from_function(
+        inpaint,
+        title="Inpaint a region",
+        tags={"novelai", "generation"},
+        annotations=IMAGE_WRITE_ANNOTATIONS,
+    )
+    # A field constraint alone cannot express a limit set by a sibling field.
+    legacy = [Model.V3_INPAINT.value, Model.FURRY_INPAINT.value]
+    use_default = default_model in legacy
+    tool.parameters["if"] = {
+        "properties": {"model": {"enum": [*legacy, None] if use_default else legacy}},
+        "required": [] if use_default else ["model"],
+    }
+    tool.parameters["then"] = {"properties": {"strength": {"maximum": 0.99}}}
+    return tool
+
+
+mcp.add_tool(_inpaint_tool(get_novelai_settings().default_model))
 
 __all__ = ["generate_image", "image_to_image", "inpaint"]

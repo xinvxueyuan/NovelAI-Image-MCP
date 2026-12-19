@@ -5,12 +5,15 @@ fix anatomy, remove an object, change a background, swap a face.
 
 ## Prerequisites
 
-- A `*_inpainting` model. The standard V4.5 inpaint model is
+- A `*-inpainting` model. The standard V4.5 inpaint model is
   `nai-diffusion-4-5-full-inpainting`.
-- A **mask** at the input size. Paint opaque strokes on transparent PNG,
-  or use white for edits and black to keep the original.
+- A **mask** at the input size. Paint opaque strokes on a transparent PNG.
+  V3 passes this mask through unchanged. Keep unselected areas transparent,
+  since an opaque black background can select the entire image.
 
-On V4+, a mask with transparency uses alpha. Opaque masks use luminance.
+V4+ also accepts white on black (white edits, black keeps). The base64
+mask is limited to 16 MiB including whitespace. Transparent masks use
+alpha and opaque masks use luminance.
 Values above 155 select the cell. Strokes thinner than 8 pixels can miss
 all sample points. Enlarge the selection if the tool reports an empty mask.
 
@@ -56,8 +59,8 @@ result = await ctx.session.call_tool("inpaint", {
 
 ## 3. Tune `strength`
 
-Like `image_to_image`, `strength` controls how far the redrawn region
-diverges from the original:
+V3 accepts 0.01–0.99 (default 0.3). V4+ accepts 0.01–1 (default 1).
+Higher values allow more change in the selected area.
 
 - `0.2–0.3` — preserve identity, fix minor issues
 - `0.5` — balanced, often the sweet spot

@@ -3,6 +3,7 @@
 import base64
 from io import BytesIO
 from typing import Any
+from unittest.mock import Mock
 
 from PIL import Image, ImageDraw
 import pytest
@@ -98,6 +99,23 @@ def test_partial_redraw_uses_nested_strength(model: Model) -> None:
 def test_bad_mask_is_a_domain_error(bad: str) -> None:
     with pytest.raises(NovelAIImageError):
         normalize_mask(bad, 64, 64)
+
+
+def test_mask_limit_includes_whitespace_before_decode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    buffer = BytesIO()
+    Image.new("L", (64, 64), 255).save(buffer, format="PNG")
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    wrapped = f" {encoded[:8]}\r\n{encoded[8:]}\t"
+    monkeypatch.setattr("novelai_image_mcp.nai.mask._MAX_MASK_CHARS", len(wrapped))
+    assert normalize_mask(wrapped, 64, 64) == normalize_mask(encoded, 64, 64)
+
+    decoder = Mock()
+    monkeypatch.setattr(base64, "b64decode", decoder)
+    with pytest.raises(NovelAIImageError, match="mask exceeds"):
+        normalize_mask(wrapped + " ", 64, 64)
+    decoder.assert_not_called()
 
 
 def test_opaque_jpeg_mask() -> None:
