@@ -40,10 +40,10 @@
   },
   "devDependencies": {
     "eslint": "^10.17.0",
-    "eslint-plugin-turbo": "^2.11.14",
+    "eslint-plugin-turbo": "^2.11.17",
     "husky": "^9.1.7",
     "markdownlint-cli2": "^0.24.2",
     "rimraf": "^6.1.5",
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.17"
   }
 }
