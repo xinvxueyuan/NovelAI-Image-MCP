@@ -102,9 +102,10 @@ async def estimate_anlas_cost(
     subscription response does not expose how much of that battery is left, so
     this estimate always reports the paid cost.
     """
+    normalized_action = Action(action)
     request = GenerationRequest(
         prompt="cost-estimate",
-        action=Action(action),
+        action=normalized_action,
         model=Model(model),
         width=width,
         height=height,
@@ -113,7 +114,9 @@ async def estimate_anlas_cost(
         smea=smea,
         smea_dynamic=smea_dynamic,
         auto_smea=auto_smea,
-        strength=strength,
+        strength=(
+            strength if normalized_action in {Action.IMG2IMG, Action.INPAINT} else None
+        ),
         # Estimation has no image or mask to hand over, and the price does not
         # depend on them; `estimate_only` relaxes exactly those two
         # requirements (see `GenerationRequest.__post_init__`).

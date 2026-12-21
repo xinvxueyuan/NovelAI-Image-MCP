@@ -540,11 +540,26 @@ class TestSchemaValidation:
         if accepts_full:
             redraw = await mcp_client.call_tool(name, full)
             assert redraw.structured_content == result.structured_content
-        else:
+        elif options.get("action", Action.GENERATE) is not Action.GENERATE:
             with pytest.raises(ToolError):
                 await mcp_client.call_tool(name, full)
             with pytest.raises(ToolError):
                 await mcp_client.call_tool(name, near_upper)
+
+    @pytest.mark.parametrize("action", [Action.GENERATE, "generate"])
+    async def test_generate_estimate_ignores_strength_in_direct_calls(
+        self, action: Any
+    ) -> None:
+        baseline = await account.estimate_anlas_cost(
+            width=832, height=1216, steps=28, action=action
+        )
+        full = await account.estimate_anlas_cost(
+            width=832, height=1216, steps=28, action=action, strength=1
+        )
+        assert (full.anlas, full.opus_free_sample) == (
+            baseline.anlas,
+            baseline.opus_free_sample,
+        )
 
     @pytest.mark.parametrize(
         ("model", "maximum"),
