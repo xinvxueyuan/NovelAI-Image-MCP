@@ -234,7 +234,7 @@ async def inpaint(
     model: Model | None = None,
     strength: Annotated[
         float,
-        Field(ge=0.01, le=1, description="0.01–0.99 on V3, 0.01–1 on V4+."),
+        Field(ge=0.01, le=1),
     ]
     | None = None,
     noise: Annotated[float, Field(ge=0.0, le=0.99)] = 0.0,
@@ -263,6 +263,8 @@ async def inpaint(
     from 0.01 to 1 (default 1, full redraw).
     Requires an inpainting model such as ``nai-diffusion-4-5-full-inpainting`` or
     ``nai-diffusion-5-full-inpainting``.
+
+    :param strength: V3 range 0.01–0.99 (default 0.3); V4+ range 0.01–1 (default 1).
     """
     settings = app.settings
     client = app.client
