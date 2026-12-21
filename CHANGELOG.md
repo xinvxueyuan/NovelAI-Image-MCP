@@ -22,8 +22,28 @@ per-release section headings. This file is the human-curated companion.
 
 ### Fixed
 
-- Align V4+ inpainting masks to 8×8 cells, ignore isolated translucent alpha
-  pixels, and send partial redraw strength through provider image-to-image settings.
+- _Nothing yet._
+
+### Security
+
+- _Nothing yet._
+
+## [0.9.2] — 2026-12-22
+
+### Added
+
+- _Nothing yet._
+
+### Changed
+
+- V4+ inpainting now defaults to strength `1.0` for a full redraw; set a lower
+  value explicitly for partial redraws.
+
+### Fixed
+
+- Align V4+ inpaint masks to the provider's 8×8 grid to prevent colored edge
+  artifacts, and preserve 16-bit grayscale values during thresholding.
+- Send partial redraw strength through the provider's image-to-image settings.
 
 ### Security
 
