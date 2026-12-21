@@ -1,0 +1,27 @@
+{
+  "version": "0.9.2",
+  "date": "2026-12-22",
+  "summary": "V4+ inpainting now aligns masks to the provider grid and honors the requested redraw strength.",
+  "highlights": [
+    {
+      "title": "More reliable V4+ inpainting",
+      "body": "Masks are sampled on the provider's 8×8 grid to avoid colored edge artifacts. Partial redraw strength is honored, and the default strength is now `1.0` for a full redraw. Set a lower value explicitly for a partial redraw."
+    }
+  ],
+  "sections": [
+    {
+      "title": "🔁 Changed",
+      "items": [
+        "V4+ inpainting now defaults to strength `1.0` for full redraws; specify a lower strength for partial redraws. V3 retains the `0.3` default."
+      ]
+    },
+    {
+      "title": "🐛 Fixed",
+      "items": [
+        "Align V4+ inpaint masks to the provider's 8×8 grid and preserve 16-bit grayscale mask values during thresholding.",
+        "Pass partial redraw strength through the provider's image-to-image settings."
+      ]
+    }
+  ],
+  "upgrade_notes": "No configuration change is required. V4+ inpainting now defaults to strength `1.0` (full redraw); pass an explicit lower value for a partial redraw. V3 retains the `0.3` default."
+}
