@@ -527,6 +527,8 @@ linkcheck_ignore = [
     # docs.novelai.net was heavily restructured: the root responds but every
     # legacy /image/*.html subpath now 404s.
     r"https://docs\.novelai\.net/.*",
+    # This optional third-party Cline reference rate-limits CI link checks.
+    r"^https://policylayer\.com/integrations/cline$",
     r"https://github\.com/xinvxueyuan/NovelAI-Image-MCP/(pull|issues)/\d+",
     # Example endpoints in the docs (localhost server, local mock) are never
     # reachable during a CI linkcheck.
