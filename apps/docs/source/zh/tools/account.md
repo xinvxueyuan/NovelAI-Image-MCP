@@ -97,7 +97,7 @@ print(f"Authenticated as: {user['email']}")
 | `n_samples` | `int` | `1` | 图像数量。 |
 | `model` | `str` | `"nai-diffusion-4-5-full"` | 目标模型。 |
 | `action` | `str` | `"generate"` | `generate`、`img2img` 或 `infill`（局部重绘）。 |
-| `strength` | `float \| None` | `None` | `img2img` / `infill` 必填（0.01–0.99）。 |
+| `strength` | `float \| None` | `None` | 可选。V4 及以上的 `infill` 支持 0.01–1，V3 的 `infill` 和普通 `img2img` 支持 0.01–0.99。只有 `img2img` 按强度调整价格。 |
 | `smea` | `bool \| None` | `None` | 是否启用 SMEA。 |
 | `smea_dynamic` | `bool \| None` | `None` | 是否启用动态 SMEA。 |
 | `auto_smea` | `bool` | `False` | 自动 SMEA。 |

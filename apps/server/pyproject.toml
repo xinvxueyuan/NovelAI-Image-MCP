@@ -49,6 +49,7 @@ dependencies = [
     "httpx-curl-cffi>=0.1.5",
     "argon2-cffi>=25.1.0",
     "msgpack>=1.1.0",
+    "pillow>=12.2.0",
     "pydantic>=2.12",  # fastmcp 4 raises the SDK floor to pydantic>=2.12.
     "pydantic-settings>=2.7.0",
     "typer>=0.15.0",
@@ -79,6 +80,7 @@ test = [
     "pytest-cov>=7.0.0",
     "pytest-timeout>=2.4.0",
     "respx>=0.22.0",
+    "jsonschema>=4.26.0",
 ]
 
 [build-system]

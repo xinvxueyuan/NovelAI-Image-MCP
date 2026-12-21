@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock
 
 from _helpers import PNG_BYTES
+from jsonschema import Draft202012Validator
 import pytest
 
 from novelai_image_mcp import server as server_module
@@ -498,6 +499,144 @@ class TestToolMetadata:
 
 class TestSchemaValidation:
     """Invalid arguments are rejected by the generated schema, not at runtime."""
+
+    @pytest.mark.parametrize(
+        ("options", "accepts_full"),
+        [
+            ({"action": "infill", "model": Model.V4_INPAINT.value}, True),
+            ({"action": "infill", "model": Model.V4_5_INPAINT.value}, True),
+            ({"action": "infill", "model": Model.V5_INPAINT.value}, True),
+            ({"action": "infill"}, True),
+            ({"action": "infill", "model": Model.V4_5.value}, True),
+            ({"action": "infill", "model": Model.V3_INPAINT.value}, False),
+            ({"action": "infill", "model": Model.FURRY_INPAINT.value}, False),
+            ({"action": "img2img", "model": Model.V5.value}, False),
+            ({}, False),
+        ],
+    )
+    async def test_estimate_strength_limit(
+        self, mcp_client: Any, options: dict[str, str], *, accepts_full: bool
+    ) -> None:
+        from fastmcp.exceptions import ToolError
+
+        name = "estimate_anlas_cost"
+        tools = await mcp_client.list_tools()
+        check = Draft202012Validator(
+            next(t.input_schema for t in tools if t.name == name)
+        )
+        args = {"width": 832, "height": 1216, "steps": 28, **options}
+        partial = {**args, "strength": 0.99}
+        full = {**args, "strength": 1}
+        assert check.is_valid(partial)
+        assert check.is_valid(full) == accepts_full
+        assert not check.is_valid({**args, "strength": 0.009})
+        assert not check.is_valid({**args, "strength": 1.01})
+        near_upper = {**args, "strength": 0.995}
+        assert check.is_valid(near_upper) == accepts_full
+        result = await mcp_client.call_tool(name, partial)
+        if options == {}:
+            baseline = await mcp_client.call_tool(name, args)
+            assert baseline.structured_content == result.structured_content
+        if accepts_full:
+            redraw = await mcp_client.call_tool(name, full)
+            assert redraw.structured_content == result.structured_content
+        elif options.get("action", Action.GENERATE) is not Action.GENERATE:
+            with pytest.raises(ToolError):
+                await mcp_client.call_tool(name, full)
+            with pytest.raises(ToolError):
+                await mcp_client.call_tool(name, near_upper)
+
+    @pytest.mark.parametrize("action", [Action.GENERATE, "generate"])
+    async def test_generate_estimate_ignores_strength_in_direct_calls(
+        self, action: Any
+    ) -> None:
+        baseline = await account.estimate_anlas_cost(
+            width=832, height=1216, steps=28, action=action
+        )
+        full = await account.estimate_anlas_cost(
+            width=832, height=1216, steps=28, action=action, strength=1
+        )
+        assert (full.anlas, full.opus_free_sample) == (
+            baseline.anlas,
+            baseline.opus_free_sample,
+        )
+
+    @pytest.mark.parametrize(
+        ("model", "maximum"),
+        [
+            (Model.V3_INPAINT, 0.99),
+            (Model.FURRY_INPAINT, 0.99),
+            (Model.V4_INPAINT, 1),
+            (Model.V4_5_INPAINT, 1),
+            (Model.V5_INPAINT, 1),
+        ],
+    )
+    async def test_inpaint_strength_matches_model(
+        self, mcp_client: Any, model: Model, maximum: float
+    ) -> None:
+        from fastmcp.exceptions import ToolError
+
+        tools = await mcp_client.list_tools()
+        schema = next(t.input_schema for t in tools if t.name == "inpaint")
+        check = Draft202012Validator(schema)
+        args = {
+            "prompt": "lemon",
+            "image": _b64(),
+            "mask": _b64(),
+            "model": model.value,
+        }
+        assert check.is_valid(args)
+        assert check.is_valid({**args, "strength": maximum})
+        assert not check.is_valid({**args, "strength": 0.009})
+        await mcp_client.call_tool("inpaint", {**args, "strength": maximum})
+        if maximum == 0.99:
+            near_upper = {**args, "strength": 0.995}
+            assert not check.is_valid(near_upper)
+            with pytest.raises(ToolError):
+                await mcp_client.call_tool("inpaint", near_upper)
+        invalid = {**args, "strength": maximum + 0.01}
+        assert not check.is_valid(invalid)
+        with pytest.raises(ToolError):
+            await mcp_client.call_tool("inpaint", invalid)
+
+    @pytest.mark.parametrize(
+        ("model", "accepts_full"),
+        [
+            (Model.V3_INPAINT, False),
+            (Model.FURRY_INPAINT, False),
+            (Model.V4_INPAINT, True),
+            (Model.V4_5_INPAINT, True),
+            (Model.V5_INPAINT, True),
+        ],
+    )
+    def test_inpaint_schema_uses_default_model(
+        self, model: Model, *, accepts_full: bool
+    ) -> None:
+        schema = generate._inpaint_tool(model.value).parameters
+        check = Draft202012Validator(schema)
+        args = {"prompt": "lemon", "image": _b64(), "mask": _b64(), "strength": 1}
+        assert check.is_valid(args) == accepts_full
+        assert check.is_valid({**args, "model": None}) == accepts_full
+
+    @pytest.mark.parametrize(
+        ("default_model", "accepts_omitted_model"),
+        [(Model.V3, False), (Model.V4_5, True)],
+    )
+    def test_estimate_schema_uses_default_model(
+        self, default_model: Model, *, accepts_omitted_model: bool
+    ) -> None:
+        schema = account._estimate_cost_tool(default_model).parameters
+        check = Draft202012Validator(schema)
+        args = {
+            "width": 832,
+            "height": 1216,
+            "steps": 28,
+            "action": "infill",
+            "strength": 1,
+        }
+        assert check.is_valid(args) == accepts_omitted_model
+        assert check.is_valid({**args, "model": Model.V4_5.value})
+        assert not check.is_valid({**args, "model": Model.V3_INPAINT.value})
 
     async def test_enum_parameter_rejects_unknown_value(self, mcp_client: Any) -> None:
         from fastmcp.exceptions import ToolError

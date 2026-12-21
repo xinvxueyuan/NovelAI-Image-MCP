@@ -2,7 +2,8 @@
 
 from typing import Any
 
-from .constants import Model, is_v4_model, is_v5_model, params_version_for
+from .constants import Action, Model, is_v4_model, is_v5_model, params_version_for
+from .mask import normalize_mask
 from .models import GenerationRequest, NovelAIGenerationPlan
 
 # V5 replaced the integer ``ucPreset`` (0-3) with a string enum.
@@ -159,6 +160,13 @@ def build_generation_payload(request: GenerationRequest) -> dict[str, Any]:
                 request.reference_strengths
             )
     if is_v4_model(request.model):
+        if request.action is Action.INPAINT and request.mask:
+            parameters["mask"] = normalize_mask(
+                request.mask, request.width, request.height
+            )
+            strength = request.inpaint_img2img_strength
+            if strength is not None and strength < 1:
+                parameters["img2img"] = {"strength": strength, "color_correct": True}
         parameters.update({
             "autoSmea": request.auto_smea,
             "normalize_reference_strength_multiple": (
