@@ -22,8 +22,8 @@ per-release section headings. This file is the human-curated companion.
 
 ### Fixed
 
-- Align V4+ inpainting masks to 8×8 cells to prevent colored outlines and
-  send partial redraw strength through the provider’s image-to-image settings.
+- Align V4+ inpainting masks to 8×8 cells, ignore isolated translucent alpha
+  pixels, and send partial redraw strength through provider image-to-image settings.
 
 ### Security
 

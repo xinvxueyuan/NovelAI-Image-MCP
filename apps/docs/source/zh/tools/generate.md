@@ -137,7 +137,7 @@ await ctx.session.call_tool("image_to_image", {
 |---|---|---|---|
 | `prompt` | `str` | *必填* | 针对被重绘区域的提示词。 |
 | `image` | `str` | *必填* | base64 编码的输入 PNG/JPEG。 |
-| `mask` | `str` | *必填* | Base64 编码的 PNG 或 JPEG。参见[蒙版教程](../tutorials/inpaint.md)。 |
+| `mask` | `str` | *必填* | Base64 编码的 PNG（V4 及以上也支持 JPEG）。参见[蒙版教程](../tutorials/inpaint.md)。 |
 | `negative_prompt` | `str` | `""` | 针对该区域的负向提示词。 |
 | `model` | `str \| None` | 默认值 | **必须**是 inpaint 模型（例如 `nai-diffusion-4-5-full-inpainting` 或 `nai-diffusion-5-full-inpainting`）。 |
 | `strength` | `float` | 1 (V4+) | V4 及以上支持 0.01–1，默认 1 表示完全重绘。V3 保持 0.01–0.99，默认 0.3。 |

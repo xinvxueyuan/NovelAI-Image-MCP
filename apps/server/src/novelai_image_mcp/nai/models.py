@@ -310,8 +310,11 @@ class GenerationRequest:
             amount = self.inpaint_img2img_strength
             if amount is None:
                 object.__setattr__(self, "inpaint_img2img_strength", self.strength)
-            elif not 0.01 <= amount <= 1.0:
-                raise ValueError("inpaint strength must be between 0.01 and 1")
+            else:
+                if not 0.01 <= amount <= 1.0:
+                    raise ValueError("inpaint strength must be between 0.01 and 1")
+                # The lower-level override controls every provider strength field.
+                object.__setattr__(self, "strength", amount)
         elif (
             self.model in {Model.V4_5, Model.V4_5_INPAINT, Model.V5, Model.V5_INPAINT}
             and self.inpaint_img2img_strength is None

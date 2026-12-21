@@ -141,7 +141,7 @@ a binary mask at the output resolution.
 |---|---|---|---|
 | `prompt` | `str` | *required* | Prompt for the regenerated region. |
 | `image` | `str` | *required* | Base64-encoded input PNG/JPEG. |
-| `mask` | `str` | *required* | Base64 PNG or JPEG. See the [mask tutorial](../tutorials/inpaint.md). |
+| `mask` | `str` | *required* | Base64 PNG (V4+ also accepts JPEG). See the [mask tutorial](../tutorials/inpaint.md). |
 | `negative_prompt` | `str` | `""` | Negative prompt for the region. |
 | `model` | `str \| None` | default | **Must** be an inpaint model (e.g. `nai-diffusion-4-5-full-inpainting` or `nai-diffusion-5-full-inpainting`). |
 | `strength` | `float` | 1 (V4+) | V4+ accepts 0.01–1 and defaults to 1 for full redraw. V3 keeps 0.01–0.99 and defaults to 0.3. |

@@ -17,6 +17,7 @@ from ._meta import OFFLINE_ANNOTATIONS, READ_ONLY_ANNOTATIONS
 
 #: NovelAI caps a single generation request at 8 samples.
 _MAX_SAMPLES = 8
+_DEFAULT_ESTIMATE_MODEL = Model.V4_5
 #: V5 Opus free generations are limited to normal resolution and 28 steps.
 _OPUS_MAX_STEPS = 28
 _OPUS_MAX_PIXELS = 1_024 * 1_024
@@ -71,7 +72,7 @@ async def estimate_anlas_cost(
     height: int,
     steps: int,
     n_samples: Annotated[int, Field(ge=1, le=_MAX_SAMPLES)] = 1,
-    model: Model = Model.V4_5,
+    model: Model = _DEFAULT_ESTIMATE_MODEL,
     action: Action = Action.GENERATE,
     strength: Annotated[float, Field(ge=0.01, le=1)] | None = None,
     smea: bool | None = None,
@@ -127,21 +128,28 @@ async def estimate_anlas_cost(
     return AnlasEstimate(anlas=cost, opus_free_sample=free_sample)
 
 
-_estimate_tool = Tool.from_function(
-    estimate_anlas_cost,
-    title="Estimate Anlas cost",
-    tags={"novelai", "account"},
-    annotations=OFFLINE_ANNOTATIONS,
-)
-# The default action is generate, while an omitted model defaults to V4.5.
-_estimate_tool.parameters["if"] = {
-    "required": ["action"],
-    "properties": {
-        "action": {"const": Action.INPAINT.value},
-        "model": {"enum": [model.value for model in Model if is_v4_model(model)]},
-    },
-}
-_estimate_tool.parameters["else"] = {"properties": {"strength": {"maximum": 0.99}}}
-mcp.add_tool(_estimate_tool)
+def _estimate_cost_tool(default_model: Model) -> Tool:
+    tool = Tool.from_function(
+        estimate_anlas_cost,
+        title="Estimate Anlas cost",
+        tags={"novelai", "account"},
+        annotations=OFFLINE_ANNOTATIONS,
+    )
+    # Omitted model follows the Python default, so require it only for V3 defaults.
+    required = ["action"]
+    if not is_v4_model(default_model):
+        required.append("model")
+    tool.parameters["if"] = {
+        "required": required,
+        "properties": {
+            "action": {"const": Action.INPAINT.value},
+            "model": {"enum": [model.value for model in Model if is_v4_model(model)]},
+        },
+    }
+    tool.parameters["else"] = {"properties": {"strength": {"maximum": 0.99}}}
+    return tool
+
+
+mcp.add_tool(_estimate_cost_tool(_DEFAULT_ESTIMATE_MODEL))
 
 __all__ = ["estimate_anlas_cost", "get_subscription", "get_user_data"]

@@ -140,7 +140,7 @@ await ctx.session.call_tool("image_to_image", {
 |---|---|---|---|
 | `prompt` | `str` | *必須* | 再生成する領域のプロンプト。 |
 | `image` | `str` | *必須* | base64 でエンコードされた入力 PNG/JPEG。 |
-| `mask` | `str` | *必須* | Base64 形式の PNG または JPEG。[マスクの作成方法](../tutorials/inpaint.md)を参照。 |
+| `mask` | `str` | *必須* | Base64 形式の PNG（V4 以降は JPEG も可）。[マスクの作成方法](../tutorials/inpaint.md)を参照。 |
 | `negative_prompt` | `str` | `""` | 領域に対するネガティブプロンプト。 |
 | `model` | `str \| None` | デフォルト | inpaint モデル (例: `nai-diffusion-4-5-full-inpainting` または `nai-diffusion-5-full-inpainting`) で **なければなりません**。 |
 | `strength` | `float` | 1 (V4+) | V4 以降は 0.01–1 で、既定値の 1 は完全な再描画です。V3 は 0.01–0.99 で既定値は 0.3 です。 |

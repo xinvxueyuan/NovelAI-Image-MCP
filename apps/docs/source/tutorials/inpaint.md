@@ -12,9 +12,10 @@ fix anatomy, remove an object, change a background, swap a face.
   since an opaque black background can select the entire image.
 
 V4+ also accepts white on black (white edits, black keeps). The base64
-mask is limited to 16 MiB including whitespace. If any pixel has an alpha
-value of 155 or less, the entire mask uses alpha. Otherwise it uses luminance.
-Sampled values above 155 select the cell. Strokes thinner than 8 pixels can miss
+mask is limited to 16 MiB including whitespace. Alpha is used when at least 64
+pixels have an alpha value of 155 or less; otherwise luminance is used. This
+ignores isolated translucent pixels in an otherwise opaque mask. Sampled values
+above 155 select the cell. Strokes thinner than 8 pixels can miss
 all sample points. Enlarge the selection if the tool reports an empty mask.
 
 ## 1. Create the mask
