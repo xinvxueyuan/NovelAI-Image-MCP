@@ -99,6 +99,7 @@ jobs:
         # (external sites are occasionally flaky); the node --check gate
         # above is the hard gate.
         if: always()
+        continue-on-error: true
         run: |
           if [ "${{ matrix.language }}" = "en" ]; then
             uv run --package novelai-image-mcp-docs \
