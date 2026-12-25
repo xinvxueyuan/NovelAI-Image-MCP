@@ -210,9 +210,7 @@ uv run --package novelai-image-mcp-docs sphinx-autobuild apps/docs/source apps/d
 
 正規のプロジェクト概要は `README.md` (英語) です。その完全な翻訳は
 `.github/docs/README-zh.md` (簡体字中国語) と `.github/docs/README-ja.md`
-(日本語) に、Sphinx ソースツリーとは別に配置されています。ルートの
-`README-zh.md` は互換性のためのエントリーポイントであり、維持すべき
-2 つ目の翻訳ではありません。
+(日本語) に、Sphinx ソースツリーとは別に配置されています。
 
 すべての README には、3 つのプロジェクト概要すべてにリンクするテキストのみの
 Markdown テーブルが含まれ、列名は `English`、`简体中文`、`日本語` です。

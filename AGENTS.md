@@ -109,7 +109,7 @@ pnpm docs:serve                                      # sphinx-autobuild 实时�
 ## README 多语言约定
 
 主 README：根 `README.md`（英文）、`.github/docs/README-zh.md`（简体中文）、
-`.github/docs/README-ja.md`（日文）。根 `README-zh.md` 仅保留旧链接入口。
+`.github/docs/README-ja.md`（日文）。
 所有 README 使用纯文本 Markdown 表格切换项目概览，列名为 `English` /
 `简体中文` / `日本語`；包 README 不代表包指南已有翻译。完整译文同步所有章节、
 工具表、配置表和代码块，迁移目录后修正相对链接。运行 `pnpm readme:check`、
