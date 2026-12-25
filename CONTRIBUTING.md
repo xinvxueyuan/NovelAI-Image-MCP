@@ -229,8 +229,7 @@ lives under `apps/docs/source/<lang-code>/` (e.g., `source/zh/`,
 The canonical project overview is `README.md` (English). Its complete
 translations live at `.github/docs/README-zh.md` (Simplified Chinese) and
 `.github/docs/README-ja.md` (Japanese), separately from the Sphinx source
-trees. The root `README-zh.md` is a compatibility entry point, not a second
-translation to maintain.
+trees.
 
 Every README includes a text-only Markdown table linking to all three
 project overviews, with the columns `English`, `简体中文`, and `日本語`.

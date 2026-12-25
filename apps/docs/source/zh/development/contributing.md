@@ -208,8 +208,7 @@ YAML 特殊字符的引号规则）见 `AGENTS.md` → "Agent Skills (`skills.sh
 项目的权威概览是 `README.md`（英文）。它的完整
 翻译位于 `.github/docs/README-zh.md`（简体中文）与
 `.github/docs/README-ja.md`（日文），与 Sphinx 源码树
-分开存放。根 `README-zh.md` 是兼容性入口，不是需要维护的
-第二份翻译。
+分开存放。
 
 每个 README 都包含一个纯文本 Markdown 表格，链接到全部三份
 项目概览，列名为 `English`、`简体中文` 与 `日本語`。

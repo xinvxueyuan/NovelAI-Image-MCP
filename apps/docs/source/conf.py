@@ -697,6 +697,7 @@ def _postprocess_site(app: Any, exception: Any) -> None:
                 f'<meta property="og:title" content="{app.config.html_title}">\n'
                 f'<meta property="og:description" content="{description}">\n'
                 f'<meta property="og:site_name" content="{app.config.project}">\n'
+                f'<meta property="og:image" content="{_BASE_URL}/_static/og.png">\n'
                 "</head>",
             )
         if lang == "en":
