@@ -170,6 +170,57 @@ services:
 
 healthcheck 每 30 秒探测一次绑定端口（默认 `8000`）。
 
+## 反向代理、隧道与 `421` 响应
+
+自 FastMCP 4.2.9 起，绑定在回环地址上的服务器（`MCP_HOST=127.0.0.1`，即
+默认值）会检查每个请求的 `Host` 头，头里写的是其他主机名时直接回
+`421 Misdirected Request`。这是防 DNS rebinding 的：一个域名解析到
+`127.0.0.1` 的网页，浏览器发请求时 `Host` 里带的仍然是它自己的域名，
+对不上就露馅了。
+
+本机客户端不受影响 —— `127.0.0.1`、`localhost`、`::1` 始终放行。会中招
+的是隧道（ngrok、Cloudflare Tunnel 等）或反向代理把公网主机名转发进来
+的情况：请求带着 `Host: mcp.example.com` 到达，不在放行名单里，于是
+token 和 TLS 明明都没问题，每次调用却都吃 `421`。
+
+把公网主机名加进 `FASTMCP_HTTP_ALLOWED_HOSTS` 即可。注意它是 FastMCP
+自己的设置，不是本服务器的 `MCP_*` 变量；值必须是主机名的 JSON 数组，
+写裸主机名或逗号分隔的列表会在启动时被拒绝：
+
+```bash
+MCP_TRANSPORT=http \
+MCP_AUTH_TOKEN=change-me \
+FASTMCP_HTTP_ALLOWED_HOSTS='["mcp.example.com"]' \
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
+
+条目只写主机名：不带 scheme、不带路径，端口会被忽略，所以
+`mcp.example.com` 同时覆盖 `mcp.example.com:8443`。通配符可用
+（`"*.example.com"`），但它等于对所有匹配的子域名重新打开 rebinding 的
+口子，除非这些子域名都可信，否则写确切主机名。回环的那几个名字在你列的
+名单之外照常放行。
+
+浏览器端的客户端还会带 `Origin` 头，它是单独检查的，对不上回
+`403 Forbidden Origin`。在 TLS 终止型代理后面，即使主机名已经放行也
+可能触发：浏览器发的是 `Origin: https://mcp.example.com`，服务器看到的
+却是明文 HTTP。这种情况把完整的 origin 列出来：
+
+```bash
+export FASTMCP_HTTP_ALLOWED_ORIGINS='["https://mcp.example.com"]'
+# 然后（重新）启动服务器，让它读到这个变量
+```
+
+和上面的主机名不同，origin 要带 scheme（端口不是该 scheme 的默认值时
+也要带上）。
+
+把 `MCP_HOST` 改绑 `0.0.0.0` 也能让 `421` 消失 —— 这道检查默认只在
+回环绑定时运行。（仓库自带的 `docker-compose.yml` 里 `MCP_HOST` 默认
+也是 `127.0.0.1`，所以 Compose 部署挂在代理后面时同样需要这份名单。）
+但代价是 rebinding 防护和「只有本机能连」一起没了，所以更推荐保持
+`127.0.0.1`、把公网主机名写进名单。只有当前面已经有东西（容器网络、防火墙、代理）在控制
+谁能摸到这个端口时，才绑 `0.0.0.0`；无论哪种，`MCP_AUTH_TOKEN` 都
+应该设上。
+
 ## 生产环境检查清单
 
 :::{warning}
