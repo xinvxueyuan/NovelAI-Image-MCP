@@ -125,6 +125,7 @@ async def mcp_client(
     touching the network.
     """
     from fastmcp import Client
+    from mcp_types import Implementation
 
     from novelai_image_mcp import server as server_module
 
@@ -142,5 +143,12 @@ async def mcp_client(
         lambda _settings, **_kwargs: fake_client,
     )
 
-    async with Client(server_module.mcp) as client:
+    # Pin the client name: the routing fallback derives the per-route output
+    # directory from the client's self-reported name, and fastmcp's default
+    # changed from "mcp" (4.1) to "fastmcp" (4.2). Pinning keeps the route
+    # directory the tests assert on stable across upstream default changes.
+    async with Client(
+        server_module.mcp,
+        client_info=Implementation(name="mcp", version="1"),
+    ) as client:
         yield client

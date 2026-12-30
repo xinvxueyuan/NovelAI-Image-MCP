@@ -8,7 +8,7 @@
 ## 项目是什么
 
 NovelAI Image MCP —— 一个基于 [fastmcp](https://github.com/PrefectHQ/fastmcp) 4
-（`fastmcp>=4.1.0,<5`，底层运行在 MCP SDK v2 `mcp>=2.3.0` 上）的模型上下文协议
+（`fastmcp>=4.2.12,<5`，底层运行在 MCP SDK v2 `mcp>=2.3.0` 上）的模型上下文协议
 服务器，把 NovelAI 图像生成 API 暴露为 11 个 MCP 工具、2 个 prompt、3 个资源 +
 1 个资源模板，供 Claude Desktop / Cline / 自研 agent 调用。Python 3.13/3.14，MIT 协议。
 

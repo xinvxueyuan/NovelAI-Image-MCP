@@ -35,7 +35,7 @@ dependencies = [
     # fastmcp 4 (PrefectHQ/fastmcp) is the server framework; it builds on the
     # MCP SDK v2 (mcp>=2.x), so the SDK remains a transitive dependency whose
     # floor is kept in step with the fastmcp release line.
-    "fastmcp>=4.1.0,<5",
+    "fastmcp>=4.2.12,<5",
     "mcp>=2.3.0",
     # httpx is pinned below 1.0 because respx (test dep) doesn't yet support httpx 1.x.
     "httpx>=0.28.0,<1.0.0",
