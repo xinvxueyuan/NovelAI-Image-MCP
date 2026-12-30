@@ -175,6 +175,62 @@ services:
 
 The healthcheck probes the bind port (default `8000`) every 30 seconds.
 
+## Reverse proxies, tunnels, and `421` responses
+
+Since FastMCP 4.2.9, a server bound to loopback (`MCP_HOST=127.0.0.1`, the
+default) checks the `Host` header of every request and answers
+`421 Misdirected Request` when it names some other host. This is
+DNS-rebinding protection: a web page whose domain resolves to `127.0.0.1`
+still sends its own domain in `Host`, so the mismatch gives it away.
+
+Local clients are unaffected -- `127.0.0.1`, `localhost` and `::1` are
+always allowed. The check bites when a tunnel (ngrok, Cloudflare Tunnel,
+...) or a reverse proxy forwards its public hostname: the request arrives
+with `Host: mcp.example.com`, which is not on the list, and every call
+fails with `421` even though the token and TLS setup are fine.
+
+Allow the public hostname with `FASTMCP_HTTP_ALLOWED_HOSTS`. It is a
+FastMCP setting, not one of this server's `MCP_*` variables, and the value
+must be a JSON array of hostnames -- a bare name or a comma-separated list
+is rejected at startup:
+
+```bash
+MCP_TRANSPORT=http \
+MCP_AUTH_TOKEN=change-me \
+FASTMCP_HTTP_ALLOWED_HOSTS='["mcp.example.com"]' \
+uvx -p 3.14 novelai-image-mcp@latest serve
+```
+
+Entries are hostnames only: no scheme, no path, and the port is ignored,
+so `mcp.example.com` also covers `mcp.example.com:8443`. Wildcards work
+(`"*.example.com"`), but they reopen the rebinding hole for every matching
+subdomain, so prefer exact hostnames unless you trust all of them. The
+loopback names stay allowed on top of whatever you list.
+
+Browser-based clients also send an `Origin` header, which is checked
+separately and answered with `403 Forbidden Origin` when it does not
+match. Behind a TLS-terminating proxy this can trigger even after the host
+is allowed, because the browser sends `Origin: https://mcp.example.com`
+while the server sees plain HTTP. List the full origin in that case:
+
+```bash
+export FASTMCP_HTTP_ALLOWED_ORIGINS='["https://mcp.example.com"]'
+# then (re)start the server so it picks the variable up
+```
+
+Unlike the hostnames above, origins include the scheme (and the port when
+it is not the default for that scheme).
+
+Binding `MCP_HOST=0.0.0.0` also makes the `421`s go away -- by default the
+guard only runs on loopback binds. (The shipped `docker-compose.yml`
+defaults `MCP_HOST` to `127.0.0.1` too, so a Compose deployment behind a
+proxy needs the same allowlist.) That trades away both the rebinding
+protection and the loopback-only exposure, so prefer keeping `127.0.0.1`
+and naming the
+public hostname. Only bind `0.0.0.0` when something in front (container
+network, firewall, proxy) already controls who can reach the port, and
+keep `MCP_AUTH_TOKEN` set either way.
+
 ## Production checklist
 
 :::{warning}
